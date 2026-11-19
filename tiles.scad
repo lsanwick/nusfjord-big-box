@@ -4,10 +4,10 @@
 //
 //   forest      up to 14 forest tiles (138 x 43 mm) on edge. Two identical
 //               trays hold all 27 tiles, 14 and 13.
-//   turn_bits   turn order tiles only: tiles for 2 to 5 players on edge,
-//               one well per player count, and a lengthwise slot for the
-//               1-player "Solo Game" tile. The bits moved to the spare bits
-//               tray (player_kit.scad).
+//   turn_bits   turn order tiles: tiles for 2 to 5 players on edge, standing
+//               across the tray, one well per player count, a slot along the
+//               far side for the 1-player "Solo Game" tile, and a small
+//               scooped pocket between them.
 //   ship        ship tiles on edge in two rows: 7 schooners in one row,
 //               6 cutters and 6 sloops end to end in the other. Each slot
 //               fits its tile length, so no stack slides.
@@ -167,17 +167,22 @@ module tile_well(w, h, shape, thick, bottom_z, top_z) {
 
 function well_t(k) = turn_wells[k][0] * tile_t + well_play;
 function sum_t(k) = k <= 0 ? 0 : well_t(k - 1) + sum_t(k - 1);
-// the space left along X goes evenly into the 6 walls: before the wells,
-// between them, beside the solo slot and after it
-tb_wall   = (turn_bits[0] - sum_t(len(turn_wells)) - solo_t) / (len(turn_wells) + 2);
-function well_x(k) = tb_wall + sum_t(k) + k * tb_wall;
-wells_end = well_x(len(turn_wells) - 1) + well_t(len(turn_wells) - 1);
-well_len  = 42 + 2 * tile_clear;   // widest tile plus clearance, along Y
-wells_y   = [wall, wall + well_len];
+// The 2 to 5 player wells stack along Y, so those tiles stand across the
+// tray, perpendicular to the solo tile. The space left along Y goes evenly
+// into the 5 walls before, between and after the wells.
+well_len  = 42 + 2 * tile_clear;   // widest tile plus clearance, along X
+tb_wall   = (turn_bits[1] - sum_t(len(turn_wells))) / (len(turn_wells) + 1);
+function well_y(k) = tb_wall + sum_t(k) + k * tb_wall;
+wells_x   = [wall, wall + well_len];         // the wells, along X
+// solo tile slot along the far side, standing along Y
+solo_x    = turn_bits[0] - wall - solo_t;    // inner face of the solo slot
+// small scooped pocket between the wells and the solo slot
+pocket_x  = [wells_x[1] + wall, solo_x - wall];
+pocket_depth = 20;
 
 module turn_bits_tray() {
     s = turn_bits;
-    yc = wall + well_len / 2;
+    xc = wells_x[0] + well_len / 2;
     difference() {
         block(s);
         // turn order wells, tile tops level near the rim
@@ -185,22 +190,32 @@ module turn_bits_tray() {
             t = turn_wells[k];
             top = s[2] - 0.2;                     // tile tops 0.2 below the rim
             bottom = top - t[2] - tile_clear;     // raised floor for short tiles
-            translate([well_x(k), yc, 0])
+            translate([xc, well_y(k) + well_t(k), 0]) rotate(-90)
                 tile_well(t[1], t[2], t[3], well_t(k), bottom, s[2] + 1);
         }
-        // finger dip across the wells, along X
-        rotate(-90) translate([-(wells_end + tb_wall), 0, 0])
-            u_dip(yc, turn_dip[0], turn_dip[1], s[2], wells_end + tb_wall + 1);
-        // solo tile slot along the far side, full length, floor raised so
-        // the tile top sits level with the others
+        // finger dip across the wells, along Y, through both end walls
+        u_dip(xc, turn_dip[0], turn_dip[1], s[2], s[1]);
+        // solo tile slot, full length, floor raised so the tile top sits
+        // level with the others
         translate([solo_x, solo_end_wall, s[2] - 0.2 - solo_tile[1] - tile_clear])
             cube([solo_t, s[1] - 2 * solo_end_wall, s[2]]);
         // finger dip through the outer wall and the wall beside the slot
-        u_dip_y(s[1] / 2, solo_dip[0], solo_dip[1], s[2], solo_x - tb_wall - 0.5, s[0] + 1);
+        u_dip_y(s[1] / 2, solo_dip[0], solo_dip[1], s[2], solo_x - wall - 0.5, s[0] + 1);
+        // pocket
+        pocket([pocket_x[0], wall], [pocket_x[1] - pocket_x[0], s[1] - 2 * wall], pocket_depth);
     }
 }
 
-solo_x = turn_bits[0] - tb_wall - solo_t;  // inner face of the solo slot
+// scooped pocket, depth below the rim
+module pocket(pos, size, depth) {
+    r = min(6, size[0] / 2 - 0.1, size[1] / 2 - 0.1);
+    translate([pos[0], pos[1], turn_bits[2] - depth])
+        hull()
+            for (x = [r, size[0] - r], y = [r, size[1] - r]) {
+                translate([x, y, r]) sphere(r = r, $fn = 40);
+                translate([x, y, depth]) cylinder(r = r, h = 1, $fn = 40);
+            }
+}
 
 // slot positions along X
 cutter_x  = wall;
@@ -223,8 +238,9 @@ module ship_tray() {
 }
 
 // ---------- output ----------
-echo(str("Turn order walls: ", tb_wall, " mm, wells end at x = ", wells_end,
-         ", solo slot at x = ", solo_x));
+echo(str("Turn order: walls between wells ", tb_wall, " mm, wells ", wells_x,
+         ", pocket ", pocket_x[1] - pocket_x[0], " x ", turn_bits[1] - 2 * wall,
+         " mm, solo slot at x = ", solo_x));
 echo(str("Solo slot: ", solo_t, " x ", turn_bits[1] - 2 * solo_end_wall,
          " mm for a ", solo_tile[0], " mm tile, play ",
          (turn_bits[1] - 2 * solo_end_wall - solo_tile[0]) / 2, " mm per end"));
