@@ -38,23 +38,28 @@ forest_dip   = [40, 21];           // width, depth from the top
 
 /* [Turn order and bits tray] */
 // fills the space beside the forest tray (layout.scad)
-// one cell of the kit grid: as deep as a kit, 73.1 mm across for the solo
-// tile slot
-turn_bits    = [71.4, 73.1, tiles_h];
+// one cell of the kit grid: as deep as a kit, 75.1 mm across, so the solo
+// slot has 2 mm end walls
+turn_bits    = [71.4, 75.1, tiles_h];
 tile_t       = 2.1;                // per tile, in a stack
 well_play    = 1.5;                // added to each stack
 tile_clear   = 0.5;                // around a tile's outline
 // wells, in order across the tray: 5, 4, 3 and 2 players
 // [count, width, height, shape]; shape 0 = rectangle, 3 = triangle and
-// 5 = pentagon, both stood point down so they lift straight out
-turn_wells   = [[5, 42, 42, 5], [4, 42, 42, 0], [3, 40, 42, 3], [2, 40, 29, 0]];
+// 5 = pentagon, both stood point down so they lift straight out.
+// The 3 player tiles sat high in a triangle well in the test print, so their
+// well is a 42 x 42 rectangle. The tiles stand on their point in it.
+turn_wells   = [[5, 42, 42, 5], [4, 42, 42, 0], [3, 42, 42, 0], [2, 40, 29, 0]];
 turn_corner_r = 3;                 // rounded tile corners
 turn_dip     = [20, 21];
 // 1-player "Solo Game" tile: 70 x 40 mm, stands on its long edge in a slot
 // along the far side of the tray
 solo_tile    = [70, 40];
 solo_t       = tile_t + well_play;
-solo_end_wall = 0.8;               // end walls thinned to give the tile play
+solo_end_wall = 2;                 // walls at the ends of the slot
+solo_outer   = 2;                  // outer wall beside the slot. In the test
+                                   // print, a 1.2 mm wall with 0.8 mm end
+                                   // walls came loose from the tray
 solo_dip     = [24, 21];
 
 /* [Ship tray] */
@@ -175,7 +180,7 @@ tb_wall   = (turn_bits[1] - sum_t(len(turn_wells))) / (len(turn_wells) + 1);
 function well_y(k) = tb_wall + sum_t(k) + k * tb_wall;
 wells_x   = [wall, wall + well_len];         // the wells, along X
 // solo tile slot along the far side, standing along Y
-solo_x    = turn_bits[0] - wall - solo_t;    // inner face of the solo slot
+solo_x    = turn_bits[0] - solo_outer - solo_t;   // inner face of the solo slot
 // small scooped pocket between the wells and the solo slot
 pocket_x  = [wells_x[1] + wall, solo_x - wall];
 pocket_depth = 20;
