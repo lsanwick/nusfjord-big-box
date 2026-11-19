@@ -29,14 +29,16 @@ zone_x0 = deck_l + 2 * gap;        // supply zone starts after the deck tray
 kit_size  = 71.4;
 nest_h    = 22.875;                // kits, guest and supply trays
 nest      = 1.85;                  // how far a nested piece sinks in
-forest    = [61.4, 142.4, 43.8];
-turn_bits = [61.4, 73.1, 43.9];
+forest    = [61.4, 142.4, 52.3];
+turn_bits = [61.4, 73.1, 52.3];
 ship      = [93.7, 34.03, 42.2];
 supply    = [93.7, 181.4];
 
-x_kits   = zone_x0;
-x_tiles  = x_kits + kit_size + gap;
-x_supply = x_tiles + forest[0] + gap;
+// columns: tiles next to the deck tray, then kits, then supply. The kit and
+// supply columns together are as deep as the medium board stack above them.
+x_tiles  = zone_x0;
+x_kits   = x_tiles + forest[0] + gap;
+x_supply = x_kits + kit_size + gap;
 
 // ---------- fit checks ----------
 echo(str("Kit column: ", 3 * kit_size + 3 * gap, " of ", box[1], " mm across"));
@@ -44,6 +46,8 @@ echo(str("Tile column: ", gap + forest[1] + gap + turn_bits[1], " of ", box[1], 
 echo(str("Supply column: ", gap + ship[1] + gap + supply[1], " of ", box[1], " mm"));
 echo(str("Along the box: ", x_supply + ship[0], " of ", box[0], " mm"));
 echo(str("Nested stacks: ", 2 * nest_h - nest, " mm tall"));
+echo(str("Medium board stack: 165 mm in ", box[0] - gap - x_kits + gap,
+         " mm between the tiles column and the far wall"));
 
 // ---------- layers ----------
 function lift(i) = view == "exploded" ? i * explode : 0;
@@ -115,10 +119,9 @@ module board(name, size, pos, layer, col) {
 module board_layout() {
     // layers 0-3: the medium boards. The A building board lies with its
     // 210 mm edge across the box, and the others stack inside its outline.
-    // The stack sits midway between the deck tray (ends at 78.5) and the far
-    // end of the elder boards (299), so the elder boards span about 28 mm
-    // on each side of it.
-    xm = 106;
+    // The stack sits against the far wall, over the kit and supply columns.
+    // The raised tiles column holds its near edge.
+    xm = box[0] - gap - 165;
     ya = (box[1] - 210) / 2;
     board("A building", [165, 210], [xm, ya], 0, "sienna");
     board("Action", [165, 179], [xm, (box[1] - 179) / 2], 1, "peru");

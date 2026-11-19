@@ -61,7 +61,8 @@ zone_l  = box[0] - zone_x0 - gap;         // along the box length
 zone_w  = box[1] - 2 * gap;               // across the box width
 
 // forest tiles on edge: 138 x 43, 27 tiles = 57 mm stack
-forest  = [2 * wall + 59, 2 * wall + 140, 0.8 + 43];     // 0.8 mm floor
+tiles_h = 52.3;                   // tiles column, level with the deck tray
+forest  = [2 * wall + 59, 2 * wall + 140, tiles_h];      // raised floor
 // turn order tiles on edge: about 42 x 42, 15 tiles = about 32 mm.
 // Widened to the full column; the extra goes into thicker side walls.
 turn    = [2 * wall + 59, 0, supply_h];      // length set below (turn_bits)
@@ -89,7 +90,7 @@ ship    = [col_supply, ship_w, 1.2 + 41];
 supply  = [col_supply, zone_w - ship[1] - gap, supply_h / 2];
 // turn order and bits tray (tiles.scad): all turn order tiles, the
 // first player ship, boat or raft tiles and other bits
-turn_bits = [col_forest, zone_w - forest[1] - gap, supply_h];
+turn_bits = [col_forest, zone_w - forest[1] - gap, tiles_h];
 
 echo(str("Supply zone usable: ", zone_l, " x ", zone_w, " mm"));
 echo(str("Kit ", kit, "  forest ", forest, "  turn ", turn, "  ship ", ship));
@@ -117,26 +118,28 @@ module trays() {
     label("Deck tray", [deck_l / 2, box[1] / 2, deck_h + 0.1], 7, 90);
 
     // column 1: player kits, stacks of 2, 2 and 1
+    // columns: tiles next to the deck tray, then kits, then supply
+    xk = zone_x0 + col_forest + gap;
     kit_colors = ["firebrick", "royalblue", "seagreen", "goldenrod", "mediumpurple"];
     for (i = [0 : 4]) {
         stack = floor(i / 2);
         level = i % 2;
         lift = level * (kit[2] + (view == "exploded" ? explode * 0.5 : 0));
         color(kit_colors[i])
-            translate([zone_x0, zone_y0 + stack * (kit[1] + gap), lift])
+            translate([xk, zone_y0 + stack * (kit[1] + gap), lift])
                 tray(kit);
     }
     // guest tray on top of the single kit
     glift = kit[2] + (view == "exploded" ? explode * 0.5 : 0);
     color("darkkhaki")
-        translate([zone_x0, zone_y0 + 2 * (kit[1] + gap), glift]) tray(guest);
+        translate([xk, zone_y0 + 2 * (kit[1] + gap), glift]) tray(guest);
     for (stack = [0 : 2])
         label(stack < 2 ? "2 kits" : "Guests",
-              [zone_x0 + kit[0] / 2, zone_y0 + stack * (kit[1] + gap) + kit[1] / 2,
+              [xk + kit[0] / 2, zone_y0 + stack * (kit[1] + gap) + kit[1] / 2,
                2 * kit[2] + (view == "exploded" ? explode * 0.5 : 0) + 0.1], 6);
 
-    // column 2: forests, turn order tiles, guests
-    x2 = zone_x0 + col_kit + gap;
+    // tiles column, next to the deck tray
+    x2 = zone_x0;
     color("darkolivegreen") translate([x2, zone_y0, 0]) tray(forest, floor_t = 0.8);
     label("Forests", [x2 + forest[0] / 2, zone_y0 + forest[1] / 2, forest[2] + 0.1], 7, 90);
     ty = zone_y0 + forest[1] + gap;
@@ -145,7 +148,7 @@ module trays() {
                                turn_bits[2] + 0.1], 5);
 
     // column 3: ship tray, then the two supply trays
-    x3 = x2 + col_forest + gap;
+    x3 = xk + col_kit + gap;
     color("slategray") translate([x3 + (col_supply - ship[0]) / 2, zone_y0, 0]) {
         difference() {
             cube(ship);
@@ -180,9 +183,9 @@ module trays() {
 // medium boards: A building (bottom, 210 mm edge across the box), action,
 // elder, then B building beside the imitation tile, all inside the A outline
 module medium_boards() {
-    color("sienna", board_alpha) translate([106, (box[1] - 210) / 2, supply_h])
+    color("sienna", board_alpha) translate([box[0] - gap - 165, (box[1] - 210) / 2, supply_h])
         cube([165, 210, 4 * board_t]);
-    label("Medium boards", [106 + 82.5, box[1] / 2, supply_h + 4 * board_t + 0.1], 6);
+    label("Medium boards", [box[0] - gap - 82.5, box[1] / 2, supply_h + 4 * board_t + 0.1], 6);
 }
 
 // elder slab: elder boards 2, 2, 1, banquet board on the single

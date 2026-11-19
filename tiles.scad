@@ -1,6 +1,8 @@
 // Nusfjord Big Box insert: tile trays (print 1 of each).
 // Sizes come from layout.scad and MEASUREMENTS.md. These trays fill the full
-// height under the boards, so they do not stack.
+// height under the boards, so they do not stack. The forest and turn order
+// trays stand next to the deck tray, level with it at 52.3 mm. Their side
+// wall is the lip that holds the medium board stack in place.
 //
 //   forest      27 forest tiles (138 x 43 mm) on edge, one stack
 //   turn_bits   turn order tiles for 2 to 5 players on edge, one well per
@@ -28,14 +30,16 @@ fillet_r  = 4;       // where a U dip meets a top edge
 /* [Forest tray] */
 forest_tile  = [138, 43];          // length, height on edge
 forest_stack = 57;                 // 27 tiles, measured
-forest_floor = 0.8;                // keeps the tray at 43.8 mm
+tiles_h      = 52.3;               // level with the deck tray
+forest_floor = tiles_h - forest_tile[1];   // raised floor, so the tiles stand
+                                           // as high as before (9.3 mm)
 forest       = [2 * wall + forest_stack + 2, 2 * wall + forest_tile[0] + 2,
                 forest_floor + forest_tile[1]];
 forest_dip   = [40, 21];           // width, depth from the top
 
 /* [Turn order and bits tray] */
 // fills the space beside the forest tray (layout.scad)
-turn_bits    = [61.4, 73.1, 43.9];
+turn_bits    = [61.4, 73.1, tiles_h];
 tile_t       = 2.1;                // per tile, in a stack
 well_play    = 1.5;                // added to each stack
 tile_clear   = 0.5;                // around a tile's outline
@@ -51,7 +55,7 @@ solo_tile    = [70, 40];
 solo_t       = tile_t + well_play;
 solo_end_wall = 0.8;               // end walls thinned to give the tile play
 solo_dip     = [24, 21];
-bits_depth   = 22;                 // bowl depth, on a raised floor
+bits_depth   = 30;                 // bowl depth, on a raised floor
 bits_r       = 6;
 
 /* [Ship tray] */
