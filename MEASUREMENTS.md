@@ -78,12 +78,12 @@ Each of the 5 players has these pieces.
 |---|---|---|---|---|
 | Fish | wood | 100 | two scooped supply trays, half in each | rulebook count. All 100 fit in about 91 x 58 x 25 mm (132 cm3), measured packed tight in a bag. |
 | Wood | wood | 50 | two scooped supply trays, half in each | rulebook count. All 50 fit in about 90 x 55 x 21 mm (104 cm3), measured packed tight in a bag. |
-| Coin | wood, 20 mm across (5) and 16 mm across (1) | 50 | two scooped supply trays, half in each | rulebook count, sizes measured. All 50 fit in about 90 x 56 x 17 mm (86 cm3), measured packed tight in a bag |
+| Coin | wood, 20 mm across (5) and 16 mm across (1) | 35: 25 of value 1 and 10 of value 5 | two scooped supply trays, half in each | counted by the user, sizes measured. The earlier count of 50 was wrong. All 35 fit in about 90 x 56 x 17 mm (86 cm3), measured packed tight in a bag |
 | Guest | wood, small custom meeple | 32 | separate scooped guest tray | rulebook count, size not measured |
 | Multiplication tile | cardboard | 9 | loose in the two supply trays with the fish and wood | rulebook count, size not measured |
 | First player ship | wood, meeple, 22 mm long, 12 mm high, 8 mm thick | 1 | bits tray | measured |
 | Boat or raft tiles used by an elder | small pieces, size and material not measured | not known | bits tray | user description |
-| Cardboard coin | cardboard | 36 | not stored in the insert unless space is left over | rulebook count |
+| Cardboard coin | cardboard | 36 (to confirm) | not stored in the insert unless space is left over | the rulebook counts them apart from the wooden coins, and there are more of them |
 
 The fish, wood and coin compartments take the space that is left after the fixed-size trays are placed, so they can be larger than needed.
 
@@ -93,7 +93,7 @@ Loose pieces take about 30 percent more space than a tight bag. Each supply tray
 |---|---|---|---|
 | Fish | 50 | 86 cm3 | 41 percent |
 | Wood | 25 | 68 cm3 | 32 percent |
-| Coin | 25 | 56 cm3 | 27 percent |
+| Coin | 17 or 18 | 56 cm3 | 27 percent |
 
 The first test print used these shares. The fish and wood compartments were only part full, so the tray now has four compartments: fish 35 percent, wood 29 percent, 5 coins 16 percent and 1 coins 20 percent of the length. The user counted 25 coins of value 1 and 10 coins of value 5, so the 1 coin compartment is the larger.
 
