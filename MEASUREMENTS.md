@@ -56,7 +56,7 @@ The two supply trays nest in a lip column next to the deck tray, level with it. 
 | Sloop ship tile | 35 mm | 41 mm | 6 | 12.7 mm | measured |
 | Turn order tile, 1 player ("Solo Game") | 70 mm | 40 mm | 1 | 2.1 mm | measured, rounded rectangle |
 | Turn order tile, 2 players | 40 mm | 29 mm | 2 | 4.2 mm | measured, rounded rectangle |
-| Turn order tile, 3 players | 40 mm wide | 42 mm tall | 3 | 6.3 mm | measured, rounded triangle |
+| Turn order tile, 3 players | 40 mm wide | 42 mm tall | 3 | 6.3 mm | measured, rounded triangle. Corner radii traced from a photo: about 4 mm at the point, 5.5 mm at the wide edge |
 | Turn order tile, 4 players | 42 mm | 42 mm | 4 | 8.4 mm | measured, rounded square |
 | Turn order tile, 5 players | 42 mm wide | 42 mm tall | 5 | 10.5 mm | measured, rounded pentagon |
 

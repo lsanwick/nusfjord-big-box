@@ -47,14 +47,18 @@ tile_clear   = 0.5;                // around a tile's outline
 // wells, in order across the tray: 5, 4, 3 and 2 players
 // [count, width, height, shape]; shape 0 = rectangle, 3 = triangle and
 // 5 = pentagon, both stood point down so they lift straight out.
-// The 3 player tiles sat high in a triangle well in the test print, so their
-// well is a 42 x 42 rectangle. The tiles stand on their point in it.
-turn_wells   = [[5, 42, 42, 5], [4, 42, 42, 0], [3, 42, 42, 0], [2, 40, 29, 0]];
+// The 3 player tiles stand point down, so you grip them by the wide edge.
+turn_wells   = [[5, 42, 42, 5], [4, 42, 42, 0], [3, 40, 42, 3], [2, 40, 29, 0]];
 // extra depth for each well. In the test print, the 5 player tiles stood
 // just above the rim, so their well is lowered. The floor under the point
 // of the pentagon is then 0.6 mm.
-well_sink    = [0.6, 0, 0, 0];
+well_sink    = [0.6, 0, 0.4, 0];
 turn_corner_r = 3;                 // rounded tile corners
+// 3 player triangle corner radii, traced from a photo of the tile:
+// [point, the two corners of the wide edge]. The first model rounded the
+// corners inside a 40 x 42 mm sharp triangle, which made the outline too
+// small, so the tiles sat high. Now the rounded outline itself is 40 x 42.
+tri_r        = [4, 5.5];
 turn_dip     = [20, 21];
 // 1-player "Solo Game" tile: 70 x 40 mm, stands on its long edge in a slot
 // along the far side of the tray
@@ -151,8 +155,11 @@ module tile_outline(w, h, shape) {
     if (shape == 0)
         translate([-w / 2, 0]) offset(r = r) offset(delta = -r) square([w, h]);
     else if (shape == 3)
-        offset(r = r) offset(delta = -r)
-            polygon([[0, 0], [w / 2, h], [-w / 2, h]]);
+        hull() {
+            translate([0, tri_r[0]]) circle(r = tri_r[0]);
+            for (sx = [-1, 1])
+                translate([sx * (w / 2 - tri_r[1]), h - tri_r[1]]) circle(r = tri_r[1]);
+        }
     else
         // regular pentagon, point down, scaled to w x h
         offset(r = r) offset(delta = -r)
