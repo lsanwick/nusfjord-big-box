@@ -59,9 +59,9 @@ worker_depth = 3 * 4 + 0.5;
 share_size   = [26.5, 40.5];
 share_depth  = 5 * 2.1 + 0.5;
 pocket_gap   = 2;    // solid strip between the two pockets
-// tilt relief: pivot one third along each pocket, dip at the pressed end
-tilt_depth   = 3;
-tilt_pivot   = 1 / 3;
+// tilt relief: pivot a quarter along each pocket, dip at the pressed end
+tilt_depth   = 4.9;   // leaves a 1.2 mm floor under the worker pocket
+tilt_pivot   = 1 / 4; // closer to the pressed end, for a steeper tip
 dot_d        = 3;    // press marker on the ledge
 dot_depth    = 0.4;
 // finger wedge: a small rounded dip at the disc edge, in a corner on the
