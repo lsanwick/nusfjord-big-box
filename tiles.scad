@@ -199,8 +199,9 @@ module turn_bits_tray() {
         // level with the others
         translate([solo_x, solo_end_wall, s[2] - 0.2 - solo_tile[1] - tile_clear])
             cube([solo_t, s[1] - 2 * solo_end_wall, s[2]]);
-        // finger dip through the outer wall and the wall beside the slot
-        u_dip_y(s[1] / 2, solo_dip[0], solo_dip[1], s[2], solo_x - wall - 0.5, s[0] + 1);
+        // finger dip through the outer wall only, so the pocket wall beside
+        // the slot stays whole
+        u_dip_y(s[1] / 2, solo_dip[0], solo_dip[1], s[2], solo_x, s[0] + 1);
         // pocket
         pocket([pocket_x[0], wall], [pocket_x[1] - pocket_x[0], s[1] - 2 * wall], pocket_depth);
     }
