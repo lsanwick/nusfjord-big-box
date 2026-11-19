@@ -49,10 +49,6 @@ tile_clear   = 0.5;                // around a tile's outline
 // 5 = pentagon, both stood point down so they lift straight out.
 // The 3 player tiles stand point down, so you grip them by the wide edge.
 turn_wells   = [[5, 42, 42, 5], [4, 42, 42, 0], [3, 40, 42, 3], [2, 40, 29, 0]];
-// extra depth for each well. In the test print, the 5 player tiles stood
-// just above the rim, so their well is lowered. The floor under the point
-// of the pentagon is then 0.6 mm.
-well_sink    = [0.6, 0, 0.4, 0];
 turn_corner_r = 3;                 // rounded tile corners
 // 3 player triangle corner radii, traced from a photo of the tile:
 // [point, the two corners of the wide edge]. The first model rounded the
@@ -178,11 +174,16 @@ module tile_outline(w, h, shape) {
 module tile_well(w, h, shape, thick, bottom_z, top_z) {
     rotate([90, 0, 90]) linear_extrude(thick)
         translate([0, bottom_z])
-            hull() {
-                offset(delta = tile_clear) tile_outline(w, h, shape);
-                // straight walls above the widest point, so tiles lift out
-                translate([-w / 2 - tile_clear, (shape == 5 ? pent_widest : h) - 0.01])
-                    square([w + 2 * tile_clear, top_z - bottom_z]);
+            // the clearance stops at bottom_z, so the floor under the
+            // lowest point of the tile stays solid
+            intersection() {
+                hull() {
+                    offset(delta = tile_clear) tile_outline(w, h, shape);
+                    // straight walls above the widest point, so tiles lift out
+                    translate([-w / 2 - tile_clear, (shape == 5 ? pent_widest : h) - 0.01])
+                        square([w + 2 * tile_clear, top_z - bottom_z]);
+                }
+                translate([-w, 0]) square([2 * w, top_z - bottom_z]);
             }
 }
 
@@ -209,8 +210,10 @@ module turn_bits_tray() {
         // turn order wells, tile tops level near the rim
         for (k = [0 : len(turn_wells) - 1]) {
             t = turn_wells[k];
-            top = s[2] - 0.2 - well_sink[k];      // tile tops 0.2 below the rim
-            bottom = top - t[2] - tile_clear;     // raised floor for short tiles
+            // Each tile rests with its lowest point on a solid floor at
+            // least floor_t thick, so its top is 0.7 mm or more below the
+            // rim. Short tiles get a raised floor.
+            bottom = max(floor_t, s[2] - 0.2 - t[2] - tile_clear);
             translate([xc, well_y(k) + well_t(k), 0]) rotate(-90)
                 tile_well(t[1], t[2], t[3], well_t(k), bottom, s[2] + 1);
         }
