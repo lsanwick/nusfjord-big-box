@@ -5,9 +5,11 @@
 #   deck_tray_labels.stl           its deck name inlay (load with the tray)
 #   supply_tray.stl                print 2
 #   player_kit.stl                 print 5
-#   guest_tray.stl                 print 1
-#   forest_tray.stl                                       print 2
-#   turn_bits_tray.stl, ship_tray.stl                     print 1 each
+#   spare_bits_tray.stl            print 1
+#   guest_tray.stl                 print 2
+#   forest_tray.stl                print 2
+#   turn_order_tray.stl            print 1
+#   ship_tray.stl                  print 1
 #
 # The old lidded deck box (deck_box.scad) is not exported here. Its files
 # are in stl/legacy_lidded/.
@@ -33,7 +35,8 @@ export_part deck_tray_labels.stl deck_tray.scad   -D 'part="labels"'
 
 export_part supply_tray.stl       supply_tray.scad -D 'part="tray"'
 export_part player_kit.stl        player_kit.scad  -D 'part="kit"'
-export_part guest_tray.stl        player_kit.scad  -D 'part="guest"'
-export_part forest_tray.stl    tiles.scad       -D 'part="forest"'
-export_part turn_bits_tray.stl tiles.scad       -D 'part="turn_bits"'
-export_part ship_tray.stl      tiles.scad       -D 'part="ship"'
+export_part spare_bits_tray.stl   player_kit.scad  -D 'part="bits"'
+export_part guest_tray.stl        guest_tray.scad  -D 'part="tray"'
+export_part forest_tray.stl       tiles.scad       -D 'part="forest"'
+export_part turn_order_tray.stl   tiles.scad       -D 'part="turn_bits"'
+export_part ship_tray.stl         tiles.scad       -D 'part="ship"'

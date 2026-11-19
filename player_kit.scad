@@ -1,7 +1,7 @@
-// Nusfjord Big Box insert: player kit (print 5) and guest tray (print 1).
-// Both share one footprint and stack two high in the kit column of the box
-// (see layout.scad): kit on kit, kit on kit, and the guest tray on the
-// fifth kit.
+// Nusfjord Big Box insert: player kit (print 5) and spare bits tray (print 1).
+// Both share one footprint and stack two high in the kit grid of the box
+// (see assembly.scad): kit on kit, kit on kit, and the spare bits tray on
+// the fifth kit.
 //
 // Player kit: the 68 mm personal supply disc is the lid. It sits flush in a
 // shallow recess at the top. Under it, one pocket holds the 3 worker discs
@@ -11,18 +11,18 @@
 // floor. Press that end (marked by a dot on the ledge) and the stack pivots,
 // lifting the far end out of the pocket so you can grab it.
 //
-// Guest tray: a scooped bowl for the 32 guest meeples, with a guest icon
-// embossed on its floor, in the same filament.
+// Spare bits tray: a plain scooped bowl for the first player ship, the boat
+// and raft tiles and other loose bits. The guests have their own trays
+// (guest_tray.scad).
 //
 // Nesting, as on the supply trays: every piece has a square foot under it
 // that drops into a shallow square pocket in the top of the kit below. The
 // upper piece rests on the lower rim with its 45 deg chamfer, and its foot
 // hangs just above the lower kit's disc, holding the disc in place.
 //
-//   part = "kit" | "guest" | "stack"
-//   ("stack" shows a kit under the guests)
+//   part = "kit" | "bits" | "stack"
+//   ("stack" shows a kit under the spare bits tray)
 
-use <icons/emboss.scad>
 
 part = "kit";
 
@@ -73,10 +73,8 @@ wedge_w       = 6;                 // half width, across the diagonal
 wedge_below   = 3;                 // depth below the disc ledge, at the disc edge
 
 /* [Guest tray] */
-guest_wall = 1.6;
+bowl_wall = 1.6;
 scoop_r    = 10;
-guest_icon_h    = 26;    // guest icon height
-guest_icon_relief = 0.6;
 
 $fn = 96;
 
@@ -166,18 +164,11 @@ module tilt_relief(w, l, floor_z, rot) {
     }
 }
 
-module guest() {
-    union() {
-        guest_bowl();
-        guest_icon();
-    }
-}
-
-module guest_bowl() {
-    w = size - 2 * guest_wall;
+module bits() {
+    w = size - 2 * bowl_wall;
     difference() {
         body();
-        translate([guest_wall, guest_wall, floor_t])
+        translate([bowl_wall, bowl_wall, floor_t])
             hull() {
                 for (x = [scoop_r, w - scoop_r], y = [scoop_r, w - scoop_r]) {
                     translate([x, y, scoop_r]) sphere(r = scoop_r, $fn = 48);
@@ -215,21 +206,16 @@ echo(str("Floor left under the deepest dip: worker ", ledge_z - worker_depth - t
 echo(str("Far end rises: ", tilt_depth * (1 - tilt_pivot) / tilt_pivot, " mm when the near end drops ",
          tilt_depth, " mm"));
 
-// raised guest icon on the bowl floor
-module guest_icon() {
-    translate([size / 2, size / 2, floor_t - 0.01])
-        emboss("guest", guest_icon_h, "h", guest_icon_relief);
-}
-echo(str("Guest bowl floor, flat part: ", size - 2 * guest_wall - 2 * scoop_r, " mm square"));
+echo(str("Spare bits bowl floor, flat part: ", size - 2 * bowl_wall - 2 * scoop_r, " mm square"));
 
 // ---------- output ----------
 // uniquely named parts, for assembly.scad
 module kit_part()   { kit(); }
-module guest_part() { guest(); }
+module bits_part()  { bits(); }
 
-if (part == "guest") guest();
+if (part == "bits") bits();
 else if (part == "stack") {
     color("goldenrod") kit();
-    color("darkkhaki") translate([0, 0, height - nest]) guest();
+    color("darkkhaki") translate([0, 0, height - nest]) bits();
 }
 else if (part == "kit") kit();

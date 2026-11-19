@@ -13,6 +13,7 @@
 use <deck_tray.scad>
 use <supply_tray.scad>
 use <player_kit.scad>
+use <guest_tray.scad>
 use <tiles.scad>
 use <layout.scad>
 
@@ -50,8 +51,9 @@ echo(str("Under the stack, along the box: forest ", forest[1], ", kit grid ",
 y_forest2 = y_grid + kit_size + gap + turn_bits[1] + gap;
 echo(str("Under the stack, across the box: ", y_forest2 + forest[0],
          " of ", box[1], " mm"));
-echo(str("Ship strip across the box: ", gap + ship[0], " used, ",
-         box[1] - gap - ship[0] - gap, " mm free"));
+echo(str("Ship strip across the box: ship ", ship[0], ", guest trays 121.3 in ",
+         box[1] - gap - ship[0] - gap - gap, " mm; along the box 35 in ",
+         box[0] - gap - x_strip - gap, " mm"));
 echo(str("Nested stacks: kits ", 2 * kit_h - nest, ", supply ", 2 * supply[2] - nest, " mm"));
 
 // ---------- layers ----------
@@ -72,8 +74,8 @@ module trays() {
     // box, one on each side of the kit grid
     for (y = [gap, y_forest2])
         color("darkolivegreen") translate([x_under + forest[1], y, 0]) rotate(90) forest_tray();
-    // kit grid: 2 x 2 cells. Two stacks of 2 kits, a kit with the guest tray,
-    // and the turn order and bits tray
+    // kit grid: 2 x 2 cells. Two stacks of 2 kits, a kit with the spare
+    // bits tray, and the turn order tray
     kit_colors = ["firebrick", "royalblue", "seagreen", "goldenrod", "mediumpurple"];
     cells = [[0, 0], [1, 0], [0, 1]];
     for (c = [0 : 2]) {
@@ -81,12 +83,17 @@ module trays() {
         color(kit_colors[2 * c]) translate([pos[0], pos[1], 0]) kit_part();
         translate([pos[0], pos[1], kit_h - nest + lift(0.5)])
             if (c < 2) color(kit_colors[2 * c + 1]) kit_part();
-            else color("darkkhaki") guest_part();
+            else color("tan") bits_part();
     }
     color("cadetblue")
         translate([x_under + kit_size + gap, y_grid + kit_size + gap, 0]) turn_bits_tray();
-    // strip along the far wall: the ship tray, turned; the rest is free
+    // strip along the far wall: the ship tray, turned, then the two guest
+    // trays, nested
     color("slategray") translate([x_strip + gap + ship[1], gap, 0]) rotate(90) ship_tray();
+    for (j = [0 : 1])
+        color(j == 0 ? "darkkhaki" : "khaki")
+            translate([x_strip + gap, gap + ship[0] + gap, j * (kit_h - nest + lift(0.5))])
+                guest_tray_part();
 }
 
 module boards() {

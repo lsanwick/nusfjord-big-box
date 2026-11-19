@@ -4,10 +4,10 @@
 //
 //   forest      up to 14 forest tiles (138 x 43 mm) on edge. Two identical
 //               trays hold all 27 tiles, 14 and 13.
-//   turn_bits   turn order tiles for 2 to 5 players on edge, one well per
-//               player count, a lengthwise slot for the 1-player "Solo Game"
-//               tile, and two scooped compartments for the first player
-//               ship, boat or raft tiles and other bits
+//   turn_bits   turn order tiles only: tiles for 2 to 5 players on edge,
+//               one well per player count, and a lengthwise slot for the
+//               1-player "Solo Game" tile. The bits moved to the spare bits
+//               tray (player_kit.scad).
 //   ship        ship tiles on edge in two rows: 7 schooners in one row,
 //               6 cutters and 6 sloops end to end in the other. Each slot
 //               fits its tile length, so no stack slides.
@@ -56,8 +56,6 @@ solo_tile    = [70, 40];
 solo_t       = tile_t + well_play;
 solo_end_wall = 0.8;               // end walls thinned to give the tile play
 solo_dip     = [24, 21];
-bits_depth   = 22;                 // bowl depth, on a raised floor
-bits_r       = 6;
 
 /* [Ship tray] */
 // tiles on edge, 41 mm tall; stacks at 2.11 mm per tile
@@ -168,7 +166,11 @@ module tile_well(w, h, shape, thick, bottom_z, top_z) {
 }
 
 function well_t(k) = turn_wells[k][0] * tile_t + well_play;
-function well_x(k) = k == 0 ? wall : well_x(k - 1) + well_t(k - 1) + wall;
+function sum_t(k) = k <= 0 ? 0 : well_t(k - 1) + sum_t(k - 1);
+// the space left along X goes evenly into the 6 walls: before the wells,
+// between them, beside the solo slot and after it
+tb_wall   = (turn_bits[0] - sum_t(len(turn_wells)) - solo_t) / (len(turn_wells) + 2);
+function well_x(k) = tb_wall + sum_t(k) + k * tb_wall;
 wells_end = well_x(len(turn_wells) - 1) + well_t(len(turn_wells) - 1);
 well_len  = 42 + 2 * tile_clear;   // widest tile plus clearance, along Y
 wells_y   = [wall, wall + well_len];
@@ -187,33 +189,18 @@ module turn_bits_tray() {
                 tile_well(t[1], t[2], t[3], well_t(k), bottom, s[2] + 1);
         }
         // finger dip across the wells, along X
-        rotate(-90) translate([-(wells_end + wall), 0, 0])
-            u_dip(yc, turn_dip[0], turn_dip[1], s[2], wells_end + wall + 1);
+        rotate(-90) translate([-(wells_end + tb_wall), 0, 0])
+            u_dip(yc, turn_dip[0], turn_dip[1], s[2], wells_end + tb_wall + 1);
         // solo tile slot along the far side, full length, floor raised so
         // the tile top sits level with the others
         translate([solo_x, solo_end_wall, s[2] - 0.2 - solo_tile[1] - tile_clear])
             cube([solo_t, s[1] - 2 * solo_end_wall, s[2]]);
-        // finger dip through the outer wall and the divider beside the slot
-        u_dip_y(s[1] / 2, solo_dip[0], solo_dip[1], s[2], solo_x - wall - 0.5, s[0] + 1);
-        // bits: one compartment beside the wells, one across the far end
-        bits_bowl([wells_end + wall, wall], [solo_x - wall - wells_end - wall, well_len]);
-        bits_bowl([wall, wells_y[1] + wall],
-                  [solo_x - 2 * wall, s[1] - wells_y[1] - 2 * wall]);
+        // finger dip through the outer wall and the wall beside the slot
+        u_dip_y(s[1] / 2, solo_dip[0], solo_dip[1], s[2], solo_x - tb_wall - 0.5, s[0] + 1);
     }
 }
 
-solo_x = turn_bits[0] - wall - solo_t;     // inner face of the solo slot
-
-// scooped compartment on a raised floor, bits_depth deep
-module bits_bowl(pos, size) {
-    r = min(bits_r, size[0] / 2 - 0.1, size[1] / 2 - 0.1);
-    translate([pos[0], pos[1], turn_bits[2] - bits_depth])
-        hull()
-            for (x = [r, size[0] - r], y = [r, size[1] - r]) {
-                translate([x, y, r]) sphere(r = r, $fn = 40);
-                translate([x, y, bits_depth]) cylinder(r = r, h = 1, $fn = 40);
-            }
-}
+solo_x = turn_bits[0] - tb_wall - solo_t;  // inner face of the solo slot
 
 // slot positions along X
 cutter_x  = wall;
@@ -236,9 +223,8 @@ module ship_tray() {
 }
 
 // ---------- output ----------
-echo(str("Turn order wells end at x = ", wells_end, ", bits beside them: ",
-         solo_x - wall - wells_end - wall, " x ", well_len, " mm, across the end: ",
-         solo_x - 2 * wall, " x ", turn_bits[1] - wells_y[1] - 2 * wall, " mm"));
+echo(str("Turn order walls: ", tb_wall, " mm, wells end at x = ", wells_end,
+         ", solo slot at x = ", solo_x));
 echo(str("Solo slot: ", solo_t, " x ", turn_bits[1] - 2 * solo_end_wall,
          " mm for a ", solo_tile[0], " mm tile, play ",
          (turn_bits[1] - 2 * solo_end_wall - solo_tile[0]) / 2, " mm per end"));
