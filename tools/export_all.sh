@@ -6,7 +6,8 @@
 #   supply_tray.stl                print 2
 #   player_kit.stl                 print 5
 #   guest_tray.stl                 print 1
-#   forest_tray.stl, turn_bits_tray.stl, ship_tray.stl   print 1 each
+#   forest_tray.stl                                       print 2
+#   turn_bits_tray.stl, ship_tray.stl                     print 1 each
 #
 # The old lidded deck box (deck_box.scad) is not exported here. Its files
 # are in stl/legacy_lidded/.

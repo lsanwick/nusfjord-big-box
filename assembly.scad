@@ -28,7 +28,7 @@ deck_l  = 78;
 kit_size  = 71.4;
 nest      = 1.85;                  // how far a nested piece sinks in
 kit_h     = 22.875;                // kits and guest tray
-forest    = [61.4, 142.4, 43.8];   // as modeled: stack along x, tiles along y
+forest    = [33.96, 142.4, 43.8];  // one of two, as modeled: stack along x
 turn_bits = [71.4, 73.1, 43.9];
 ship      = [93.7, 34.03, 42.2];   // as modeled: rows along x
 supply    = [48, 216, 27.075];     // lip column trays
@@ -47,7 +47,8 @@ echo(str("Lip column: ", supply[0], " mm in ", x_med - x_lip, " mm"));
 echo(str("Under the stack, along the box: forest ", forest[1], ", kit grid ",
          2 * kit_size + gap, ", then the ship strip ", ship[1], " in ",
          box[0] - gap - x_strip - gap, " mm"));
-echo(str("Under the stack, across the box: ", y_grid + kit_size + gap + turn_bits[1],
+y_forest2 = y_grid + kit_size + gap + turn_bits[1] + gap;
+echo(str("Under the stack, across the box: ", y_forest2 + forest[0],
          " of ", box[1], " mm"));
 echo(str("Ship strip across the box: ", gap + ship[0], " used, ",
          box[1] - gap - ship[0] - gap, " mm free"));
@@ -67,8 +68,10 @@ module trays() {
         color(j == 0 ? "lightsteelblue" : "lightblue")
             translate([x_lip, gap, j * (supply[2] - nest + lift(0.5))])
                 supply_tray_part();
-    // under the stack: the forest tray turned so the tiles run along the box
-    color("darkolivegreen") translate([x_under + forest[1], gap, 0]) rotate(90) forest_tray();
+    // under the stack: two forest trays, turned so the tiles run along the
+    // box, one on each side of the kit grid
+    for (y = [gap, y_forest2])
+        color("darkolivegreen") translate([x_under + forest[1], y, 0]) rotate(90) forest_tray();
     // kit grid: 2 x 2 cells. Two stacks of 2 kits, a kit with the guest tray,
     // and the turn order and bits tray
     kit_colors = ["firebrick", "royalblue", "seagreen", "goldenrod", "mediumpurple"];

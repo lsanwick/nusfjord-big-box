@@ -37,14 +37,14 @@ The boards lie on top of the trays and hold them closed. Positions are along the
 | Rulebook | the whole box | 2 mm (planned at the upper value) |
 | 5 player boards | the whole box | 10.5 mm |
 | Elder slab: elder boards along the box in rows of 2, 2 and 1, with the banquet board on the single board | the whole box length, 213 mm of the width | 4.2 mm |
-| A building at the bottom, with its 210 mm edge across the box. Action and elder boards on it, then the B building board beside the imitation tile. | 165 mm, against the far wall of the box | 8.4 mm |
+| A building at the bottom, with its 210 mm edge across the box. Action and elder boards on it, then the B building board beside the imitation tile. | 179 mm, against the far wall of the box | 8.4 mm |
 
 | Region | Boards above | Tray height |
 |---|---|---|
-| Deck tray and tiles column, the first 140 mm | 16.7 mm | 52.3 mm |
-| Kit and supply columns, the last 166 mm | 25.1 mm | 43.9 mm |
+| Deck tray and supply trays, the first 127 mm | 16.7 mm | 52.3 mm |
+| Under the medium boards, the last 179 mm | 25.1 mm | 43.9 mm |
 
-The tiles column stands next to the deck tray. The forest tray has a raised floor, so the tiles stand at the same height as before. The side wall of the tiles column holds the near edge of the medium board stack. The far wall of the box holds the other edge. The stack has 1.1 mm of play along the box.
+The two supply trays nest in a lip column next to the deck tray, level with it. Their side holds the near edge of the medium board stack. The far wall of the box holds the other edge. Under the stack are two forest trays, the kit grid, the turn order tray and the ship tray. Each forest tray holds up to 14 tiles.
 
 ## Tiles
 

@@ -1,8 +1,9 @@
-// Nusfjord Big Box insert: tile trays (print 1 of each).
+// Nusfjord Big Box insert: tile trays (print 2 forest trays, 1 of the others).
 // Sizes come from layout.scad and MEASUREMENTS.md. These trays fill the full
 // height under the medium boards, so they do not stack.
 //
-//   forest      27 forest tiles (138 x 43 mm) on edge, one stack
+//   forest      up to 14 forest tiles (138 x 43 mm) on edge. Two identical
+//               trays hold all 27 tiles, 14 and 13.
 //   turn_bits   turn order tiles for 2 to 5 players on edge, one well per
 //               player count, a lengthwise slot for the 1-player "Solo Game"
 //               tile, and two scooped compartments for the first player
@@ -27,7 +28,8 @@ fillet_r  = 4;       // where a U dip meets a top edge
 
 /* [Forest tray] */
 forest_tile  = [138, 43];          // length, height on edge
-forest_stack = 57;                 // 27 tiles, measured
+forest_count = 14;                 // tiles per tray, 27 in all
+forest_stack = forest_count * 57 / 27;   // measured: 27 tiles = 57 mm
 tiles_h      = 43.9;               // under the medium boards
 forest_floor = 0.8;                // keeps the tray at 43.8 mm
 forest       = [2 * wall + forest_stack + 2, 2 * wall + forest_tile[0] + 2,
