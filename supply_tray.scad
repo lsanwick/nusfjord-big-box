@@ -121,7 +121,7 @@ for (k = [0 : n_comp - 1])
 
 /* [Icons] */
 icon_h    = 0.6;     // relief height
-fish_w    = 40;      // fish icon width
+fish_w    = 24;      // fish icon length, the same as the wood icon height
 wood_h    = 24;      // wood icon height
 coin_d    = [16, 16];  // the 5 and 1 coin icons. The 5 icon is smaller than
                        // the real coin, so it fits the flat floor of its well
