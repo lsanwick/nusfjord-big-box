@@ -95,7 +95,7 @@ Loose pieces take about 30 percent more space than a tight bag. Each supply tray
 | Wood | 25 | 68 cm3 | 32 percent |
 | Coin | 25 | 56 cm3 | 27 percent |
 
-The first test print used these shares. The fish and wood compartments were only part full, so the tray now has four compartments: fish 35 percent, wood 29 percent, 5 coins 19 percent and 1 coins 17 percent of the length. The count of each coin value is not measured.
+The first test print used these shares. The fish and wood compartments were only part full, so the tray now has four compartments: fish 35 percent, wood 29 percent, 5 coins 16 percent and 1 coins 20 percent of the length. The user counted 25 coins of value 1 and 10 coins of value 5, so the 1 coin compartment is the larger.
 
 ## Cards
 

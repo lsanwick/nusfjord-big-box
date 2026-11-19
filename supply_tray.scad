@@ -44,8 +44,9 @@ tray_h    = (stack_h + nest) / 2;
 /* [Compartments] */
 // shares of the inside length: fish, wood, 5 coins, 1 coins. The fish and
 // wood wells give up some length to the coins, because the test print showed
-// them only part full. The 5 coins are larger, so their well is longer.
-shares    = [0.35, 0.29, 0.19, 0.17];
+// them only part full. There are 25 ones and 10 fives, so the 1 coin well
+// is the larger of the two.
+shares    = [0.35, 0.29, 0.16, 0.20];
 names     = ["Fish", "Wood", "5 coins", "1 coins"];
 n_comp    = len(shares);
 scoop_r   = 8;       // rounding of the floor edges and inside corners
@@ -122,7 +123,8 @@ for (k = [0 : n_comp - 1])
 icon_h    = 0.6;     // relief height
 fish_w    = 40;      // fish icon width
 wood_h    = 24;      // wood icon height
-coin_d    = [20, 16];  // the 5 and 1 coin icons, at the real coins' sizes
+coin_d    = [16, 16];  // the 5 and 1 coin icons. The 5 icon is smaller than
+                       // the real coin, so it fits the flat floor of its well
 
 // raised icons, standing on the compartment floors. The tray is narrow, so
 // the fish lies along the tray.
