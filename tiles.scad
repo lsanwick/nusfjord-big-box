@@ -50,6 +50,10 @@ tile_clear   = 0.5;                // around a tile's outline
 // The 3 player tiles sat high in a triangle well in the test print, so their
 // well is a 42 x 42 rectangle. The tiles stand on their point in it.
 turn_wells   = [[5, 42, 42, 5], [4, 42, 42, 0], [3, 42, 42, 0], [2, 40, 29, 0]];
+// extra depth for each well. In the test print, the 5 player tiles stood
+// just above the rim, so their well is lowered. The floor under the point
+// of the pentagon is then 0.6 mm.
+well_sink    = [0.6, 0, 0, 0];
 turn_corner_r = 3;                 // rounded tile corners
 turn_dip     = [20, 21];
 // 1-player "Solo Game" tile: 70 x 40 mm, stands on its long edge in a slot
@@ -193,7 +197,7 @@ module turn_bits_tray() {
         // turn order wells, tile tops level near the rim
         for (k = [0 : len(turn_wells) - 1]) {
             t = turn_wells[k];
-            top = s[2] - 0.2;                     // tile tops 0.2 below the rim
+            top = s[2] - 0.2 - well_sink[k];      // tile tops 0.2 below the rim
             bottom = top - t[2] - tile_clear;     // raised floor for short tiles
             translate([xc, well_y(k) + well_t(k), 0]) rotate(-90)
                 tile_well(t[1], t[2], t[3], well_t(k), bottom, s[2] + 1);
