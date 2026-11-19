@@ -48,7 +48,9 @@ top_z     = height - pocket_depth; // nesting pocket floor
 /* [Player kit] */
 disc_d    = 68;      // personal supply disc, used as the lid
 disc_t    = 2.1;
-disc_clear = 0.5;    // gap around the disc
+disc_clear = 0.4;    // gap around the disc. Not 0.5: that makes the recess
+                     // touch the nesting pocket wall, which leaves
+                     // non-manifold edges
 lid_d     = disc_d + 2 * disc_clear;
 lid_depth = disc_t + 0.2;          // the disc sits just below the pocket floor
 ledge_z   = top_z - lid_depth;     // the disc rests here

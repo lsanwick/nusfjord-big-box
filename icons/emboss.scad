@@ -19,5 +19,7 @@ module icon_2d(name, size, axis = "w") {
 module emboss(name, size, axis = "w", h = 0.6, step = 0.3) {
     linear_extrude(h / 2) icon_2d(name, size, axis);
     translate([0, 0, h / 2 - 0.01])
-        linear_extrude(h / 2 + 0.01) offset(delta = -step) icon_2d(name, size, axis);
+        // offset(r) rounds the inset, so thin parts of an icon cannot pinch
+        // to a single point (that leaves non-manifold edges)
+        linear_extrude(h / 2 + 0.01) offset(r = -step) icon_2d(name, size, axis);
 }
