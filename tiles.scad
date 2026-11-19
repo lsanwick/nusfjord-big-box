@@ -59,6 +59,12 @@ turn_corner_r = 3;                 // rounded tile corners
 // corners inside a 40 x 42 mm sharp triangle, which made the outline too
 // small, so the tiles sat high. Now the rounded outline itself is 40 x 42.
 tri_r        = [4, 5.5];
+// 5 player pentagon, traced from a photo of the tile, point down: centers of
+// the five corner circles and their radius. The corners are much rounder
+// than the 3 mm of the first model. The outline is 42 x 41.8 mm.
+pent_r       = 6.2;
+pent_c       = [[0, 6.2], [14.8, 17.53], [9.49, 35.59]];   // point, shoulders, top corners
+pent_widest  = 17.53;              // height of the shoulders
 turn_dip     = [20, 21];
 // 1-player "Solo Game" tile: 70 x 40 mm, stands on its long edge in a slot
 // along the far side of the tray
@@ -161,11 +167,10 @@ module tile_outline(w, h, shape) {
                 translate([sx * (w / 2 - tri_r[1]), h - tri_r[1]]) circle(r = tri_r[1]);
         }
     else
-        // regular pentagon, point down, scaled to w x h
-        offset(r = r) offset(delta = -r)
-            scale([w / (2 * 0.951), h / 1.809])
-                translate([0, 1])
-                    polygon([for (a = [-90, -18, 54, 126, 198]) [cos(a), sin(a)]]);
+        // traced pentagon, point down (pent_c); w and h are not used
+        hull()
+            for (c = pent_c, sx = [-1, 1])
+                translate([sx * c[0], c[1]]) circle(r = pent_r);
 }
 
 // a well for one stack of standing tiles: the tile outline plus clearance,
@@ -176,7 +181,7 @@ module tile_well(w, h, shape, thick, bottom_z, top_z) {
             hull() {
                 offset(delta = tile_clear) tile_outline(w, h, shape);
                 // straight walls above the widest point, so tiles lift out
-                translate([-w / 2 - tile_clear, h * (shape == 5 ? 0.62 : 1) - 0.01])
+                translate([-w / 2 - tile_clear, (shape == 5 ? pent_widest : h) - 0.01])
                     square([w + 2 * tile_clear, top_z - bottom_z]);
             }
 }
