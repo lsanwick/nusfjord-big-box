@@ -1,7 +1,8 @@
 // Nusfjord Big Box insert: supply tray (print 2).
 // One tray goes to each end of the table. Each holds half of the fish,
 // wood, coins and multiplication tiles. In the box, the two trays stack in
-// the supply column, next to the ship tray (see layout.scad).
+// the lip column, between the deck tray and the medium boards. Their side
+// is the lip that holds the medium board stack in place.
 //
 // Each compartment has rounded floor edges, so pieces scoop out from any
 // side. A chamfered foot on the bottom nests into the tray below, so the
@@ -20,9 +21,9 @@ use <icons/emboss.scad>
 part = "tray";
 
 /* [Size, from layout.scad] */
-tray_x    = 93.7;    // across the tray
-tray_y    = 181.4;   // along the tray, the compartments line up this way
-stack_h   = 43.9;    // two trays stacked must fit under the boards
+tray_x    = 48;      // across the tray
+tray_y    = 216;     // along the tray, the compartments line up this way
+stack_h   = 52.3;    // two trays stacked, level with the deck tray
 
 /* [Walls] */
 wall      = 1.6;
@@ -44,7 +45,7 @@ tray_h    = (stack_h + nest) / 2;
 // shares of the inside length, by loose volume: fish, wood, coins
 shares    = [0.41, 0.32, 0.27];
 names     = ["Fish", "Wood", "Coins"];
-scoop_r   = 10;      // rounding of the floor edges and inside corners
+scoop_r   = 8;       // rounding of the floor edges and inside corners
 divider_drop = nest + 0.3;   // dividers stop this far below the rim
 
 $fn = 48;
@@ -119,20 +120,21 @@ icon_h    = 0.6;     // relief height
 fish_w    = 40;      // fish icon width
 wood_h    = 24;      // wood icon height
 coin_d    = [20, 16];  // the 5 and 1 coin icons, at the real coins' sizes
-coin_gap  = 6;
+coin_gap  = 3;
 
-// raised icons, standing on the compartment floors
+// raised icons, standing on the compartment floors. The tray is narrow, so
+// the fish lies along the tray and the two coins sit one after the other.
 module icons() {
     cx = tray_x / 2;
     function cy(k) = comp_y0(k) + comp_y[k] / 2;
     translate([0, 0, floor_t - 0.01]) {
-        translate([cx, cy(0)]) emboss("fish", fish_w, "w", icon_h);
+        translate([cx, cy(0)]) rotate(90) emboss("fish", fish_w, "w", icon_h);
         translate([cx, cy(1)]) emboss("wood", wood_h, "h", icon_h);
-        // the pair of coins, centered as a group
+        // the pair of coins, centered as a group along the tray
         pair = coin_d[0] + coin_gap + coin_d[1];
-        translate([cx - pair / 2 + coin_d[0] / 2, cy(2)])
+        translate([cx, cy(2) - pair / 2 + coin_d[0] / 2])
             emboss("coin_5", coin_d[0], "w", icon_h);
-        translate([cx + pair / 2 - coin_d[1] / 2, cy(2)])
+        translate([cx, cy(2) + pair / 2 - coin_d[1] / 2])
             emboss("coin_1", coin_d[1], "w", icon_h);
     }
 }

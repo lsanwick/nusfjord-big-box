@@ -19,35 +19,39 @@ use <layout.scad>
 view    = "exploded";
 explode = 40;
 
-// ---------- box and placement (from layout.scad) ----------
+// ---------- box and placement ----------
 box     = [307, 217, 69];
 gap     = 0.5;
 deck_l  = 78;
-zone_x0 = deck_l + 2 * gap;        // supply zone starts after the deck tray
 
 // part sizes, from the part models
 kit_size  = 71.4;
-nest_h    = 22.875;                // kits, guest and supply trays
 nest      = 1.85;                  // how far a nested piece sinks in
-forest    = [61.4, 142.4, 52.3];
-turn_bits = [61.4, 73.1, 52.3];
-ship      = [93.7, 34.03, 42.2];
-supply    = [93.7, 181.4];
+kit_h     = 22.875;                // kits and guest tray
+forest    = [61.4, 142.4, 43.8];   // as modeled: stack along x, tiles along y
+turn_bits = [71.4, 73.1, 43.9];
+ship      = [93.7, 34.03, 42.2];   // as modeled: rows along x
+supply    = [48, 216, 27.075];     // lip column trays
+med       = [179, 210];            // medium board stack outline (A building)
 
-// columns: tiles next to the deck tray, then kits, then supply. The kit and
-// supply columns together are as deep as the medium board stack above them.
-x_tiles  = zone_x0;
-x_kits   = x_tiles + forest[0] + gap;
-x_supply = x_kits + kit_size + gap;
+// along the box: deck tray, lip column (supply trays), then the medium
+// board stack against the far wall, with the trays under it
+x_lip   = gap + deck_l + gap;
+x_med   = box[0] - gap - med[0];   // near edge of the medium board stack
+x_under = x_med;                   // trays under the stack start here
+y_grid  = gap + forest[0] + gap;   // kit grid, beside the forest tray
+x_strip = x_under + 2 * kit_size + gap;   // strip along the far wall
 
 // ---------- fit checks ----------
-echo(str("Kit column: ", 3 * kit_size + 3 * gap, " of ", box[1], " mm across"));
-echo(str("Tile column: ", gap + forest[1] + gap + turn_bits[1], " of ", box[1], " mm"));
-echo(str("Supply column: ", gap + ship[1] + gap + supply[1], " of ", box[1], " mm"));
-echo(str("Along the box: ", x_supply + ship[0], " of ", box[0], " mm"));
-echo(str("Nested stacks: ", 2 * nest_h - nest, " mm tall"));
-echo(str("Medium board stack: 165 mm in ", box[0] - gap - x_kits + gap,
-         " mm between the tiles column and the far wall"));
+echo(str("Lip column: ", supply[0], " mm in ", x_med - x_lip, " mm"));
+echo(str("Under the stack, along the box: forest ", forest[1], ", kit grid ",
+         2 * kit_size + gap, ", then the ship strip ", ship[1], " in ",
+         box[0] - gap - x_strip - gap, " mm"));
+echo(str("Under the stack, across the box: ", y_grid + kit_size + gap + turn_bits[1],
+         " of ", box[1], " mm"));
+echo(str("Ship strip across the box: ", gap + ship[0], " used, ",
+         box[1] - gap - ship[0] - gap, " mm free"));
+echo(str("Nested stacks: kits ", 2 * kit_h - nest, ", supply ", 2 * supply[2] - nest, " mm"));
 
 // ---------- layers ----------
 function lift(i) = view == "exploded" ? i * explode : 0;
@@ -58,29 +62,32 @@ module trays() {
         color("burlywood") deck_tray_part();
         color("white") deck_labels_part();
     }
-    // kits: stacks of 2, 2, and a kit with the guest tray on top
-    kit_colors = ["firebrick", "royalblue", "seagreen", "goldenrod", "mediumpurple"];
-    for (s = [0 : 2]) {
-        y = gap + s * (kit_size + gap);
-        color(kit_colors[2 * s]) translate([x_kits, y, 0]) kit_part();
-        translate([x_kits, y, nest_h - nest + lift(0.5)])
-            if (s < 2) color(kit_colors[2 * s + 1]) kit_part();
-            else color("darkkhaki") guest_part();
-    }
-    // forest, then turn order and bits
-    color("darkolivegreen") translate([x_tiles, gap, 0]) forest_tray();
-    color("cadetblue") translate([x_tiles, gap + forest[1] + gap, 0]) turn_bits_tray();
-    // ship tray, then the two supply trays, nested
-    color("slategray") translate([x_supply, gap, 0]) ship_tray();
+    // lip column: the two supply trays, nested
     for (j = [0 : 1])
         color(j == 0 ? "lightsteelblue" : "lightblue")
-            translate([x_supply, gap + ship[1] + gap, j * (nest_h - nest + lift(0.5))])
+            translate([x_lip, gap, j * (supply[2] - nest + lift(0.5))])
                 supply_tray_part();
+    // under the stack: the forest tray turned so the tiles run along the box
+    color("darkolivegreen") translate([x_under + forest[1], gap, 0]) rotate(90) forest_tray();
+    // kit grid: 2 x 2 cells. Two stacks of 2 kits, a kit with the guest tray,
+    // and the turn order and bits tray
+    kit_colors = ["firebrick", "royalblue", "seagreen", "goldenrod", "mediumpurple"];
+    cells = [[0, 0], [1, 0], [0, 1]];
+    for (c = [0 : 2]) {
+        pos = [x_under + cells[c][0] * (kit_size + gap), y_grid + cells[c][1] * (kit_size + gap)];
+        color(kit_colors[2 * c]) translate([pos[0], pos[1], 0]) kit_part();
+        translate([pos[0], pos[1], kit_h - nest + lift(0.5)])
+            if (c < 2) color(kit_colors[2 * c + 1]) kit_part();
+            else color("darkkhaki") guest_part();
+    }
+    color("cadetblue")
+        translate([x_under + kit_size + gap, y_grid + kit_size + gap, 0]) turn_bits_tray();
+    // strip along the far wall: the ship tray, turned; the rest is free
+    color("slategray") translate([x_strip + gap + ship[1], gap, 0]) rotate(90) ship_tray();
 }
 
 module boards() {
-    translate([0, 0, lift(1)])   medium_boards();
-    translate([0, 0, lift(1.6)]) elder_slab();
+    translate([0, 0, lift(1)]) board_layout();
     translate([0, 0, lift(2.2)]) player_boards();
     translate([0, 0, lift(2.8)]) rulebook();
 }
@@ -117,17 +124,16 @@ module board(name, size, pos, layer, col) {
 }
 
 module board_layout() {
-    // layers 0-3: the medium boards. The A building board lies with its
-    // 210 mm edge across the box, and the others stack inside its outline.
-    // The stack sits against the far wall, over the kit and supply columns.
-    // The raised tiles column holds its near edge.
-    xm = box[0] - gap - 165;
-    ya = (box[1] - 210) / 2;
-    board("A building", [165, 210], [xm, ya], 0, "sienna");
-    board("Action", [165, 179], [xm, (box[1] - 179) / 2], 1, "peru");
-    board("Elder", [165, 179], [xm, (box[1] - 179) / 2], 2, "burlywood");
-    board("B building", [165, 140], [xm, ya], 3, "tan");
-    board("Imitation", [166, 21], [xm - 0.5, ya + 210 - 21], 3, "orange");
+    // layers 0-3: the medium boards. Each lies with its 179 mm side along
+    // the box, inside the A building outline, against the far wall. The
+    // supply trays in the lip column hold the near edge.
+    xm = x_med;
+    ya = (box[1] - med[1]) / 2;
+    board("A building", [179, 210], [xm, ya], 0, "sienna");
+    board("Action", [179, 164], [xm, (box[1] - 164) / 2], 1, "peru");
+    board("Elder", [179, 164], [xm, (box[1] - 164) / 2], 2, "burlywood");
+    board("B building", [179, 139], [xm, ya], 3, "tan");
+    board("Imitation", [166, 21], [xm + (179 - 166) / 2, ya + med[1] - 21], 3, "orange");
     // layers 4-5: the five player elder boards run along the box, as long
     // as the player boards, in rows of 2, 2 and 1 across the box width.
     // They rest on the deck tray and on the medium boards.
