@@ -1,0 +1,38 @@
+#!/bin/bash
+# Export every part of the Nusfjord Big Box insert as binary STL into stl/.
+#
+#   deck_tray.stl                  deck tray, sleeved cards (print 1)
+#   deck_tray_labels.stl           its deck name inlay (load with the tray)
+#   supply_tray.stl                print 2
+#   player_kit.stl                 print 5
+#   guest_tray.stl                 print 1
+#   forest_tray.stl, turn_bits_tray.stl, ship_tray.stl   print 1 each
+#
+# The old lidded deck box (deck_box.scad) is not exported here. Its files
+# are in stl/legacy_lidded/.
+#
+# Run from anywhere:  bash tools/export_all.sh
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+OPENSCAD="${OPENSCAD:-/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD}"
+mkdir -p stl
+
+export_part() {
+    # export_part <output name> <model> [extra OpenSCAD args...]
+    local out=$1 model=$2
+    shift 2
+    echo "== $out"
+    "$OPENSCAD" -o "stl/$out" --export-format binstl "$@" "$model" 2>&1 \
+        | grep -E 'WARNING|ERROR' || true
+}
+
+export_part deck_tray.stl        deck_tray.scad   -D 'part="tray"'
+export_part deck_tray_labels.stl deck_tray.scad   -D 'part="labels"'
+
+export_part supply_tray.stl       supply_tray.scad -D 'part="tray"'
+export_part player_kit.stl        player_kit.scad  -D 'part="kit"'
+export_part guest_tray.stl        player_kit.scad  -D 'part="guest"'
+export_part forest_tray.stl    tiles.scad       -D 'part="forest"'
+export_part turn_bits_tray.stl tiles.scad       -D 'part="turn_bits"'
+export_part ship_tray.stl      tiles.scad       -D 'part="ship"'

@@ -1,0 +1,155 @@
+// Nusfjord Big Box insert: supply tray (print 2).
+// One tray goes to each end of the table. Each holds half of the fish,
+// wood, coins and multiplication tiles. In the box, the two trays stack in
+// the supply column, next to the ship tray (see layout.scad).
+//
+// Each compartment has rounded floor edges, so pieces scoop out from any
+// side. A chamfered foot on the bottom nests into the tray below, so the
+// stack cannot slide. The dividers sit below the rim, so the foot clears
+// them. To lift a tray, grip a divider.
+//
+// Each compartment has a raised icon embossed in the flat middle of its
+// floor: a fish, a wood piece, and the 5 and 1 coins. They are part of the
+// tray and print in the same filament.
+//
+//   part = "tray" | "stack"
+//   ("stack" shows two trays nested, to check fit)
+
+use <icons/emboss.scad>
+
+part = "tray";
+
+/* [Size, from layout.scad] */
+tray_x    = 93.7;    // across the tray
+tray_y    = 181.4;   // along the tray, the compartments line up this way
+stack_h   = 43.9;    // two trays stacked must fit under the boards
+
+/* [Walls] */
+wall      = 1.6;
+floor_t   = 1.2;
+divider_t = 1.6;
+corner_r  = 3;       // outer vertical corners
+
+/* [Nesting foot] */
+// The foot is a straight-sided step, inset by wall + clearance, that drops
+// inside the tray below. Above it, a 45 deg chamfer widens to the full tray.
+nest_clear = 0.25;   // gap between the foot and the walls of the tray below
+foot_h    = 1.6;     // straight part of the foot
+foot_in   = wall + nest_clear;
+// the chamfer touches the rim of the tray below nest_clear above the foot
+nest      = foot_h + nest_clear;             // how far a tray sinks in
+tray_h    = (stack_h + nest) / 2;
+
+/* [Compartments] */
+// shares of the inside length, by loose volume: fish, wood, coins
+shares    = [0.41, 0.32, 0.27];
+names     = ["Fish", "Wood", "Coins"];
+scoop_r   = 10;      // rounding of the floor edges and inside corners
+divider_drop = nest + 0.3;   // dividers stop this far below the rim
+
+$fn = 48;
+
+// ---------- derived ----------
+inner_x = tray_x - 2 * wall;
+inner_y = tray_y - 2 * wall - 2 * divider_t;
+comp_y  = [for (s = shares) inner_y * s];
+function comp_y0(k) = wall + (k == 0 ? 0 : comp_y[0] + divider_t)
+                           + (k == 2 ? comp_y[1] + divider_t : 0);
+
+echo(str("Tray: ", tray_x, " x ", tray_y, " x ", tray_h, " mm, stack ",
+         2 * tray_h - nest, " mm"));
+
+// ---------- helpers ----------
+module rounded_rect(size, r) {
+    translate([r, r]) offset(r = r) square([size[0] - 2 * r, size[1] - 2 * r]);
+}
+
+// compartment cavity: rounded floor edges and corners, open at the top
+module scoop_cavity(size, r) {
+    hull() {
+        for (x = [r, size[0] - r], y = [r, size[1] - r]) {
+            translate([x, y, r]) sphere(r = r);
+            translate([x, y, size[2] - 0.01]) cylinder(r = r, h = 0.01 + 1);
+        }
+    }
+}
+
+// outer body with the chamfered nesting foot
+module body() {
+    hull() {
+        // straight-sided foot
+        translate([foot_in, foot_in, 0])
+            linear_extrude(foot_h)
+                rounded_rect([tray_x - 2 * foot_in, tray_y - 2 * foot_in],
+                             max(corner_r - foot_in, 0.5));
+        // full outline from the top of the 45 deg chamfer up
+        translate([0, 0, foot_h + foot_in])
+            linear_extrude(tray_h - foot_h - foot_in)
+                rounded_rect([tray_x, tray_y], corner_r);
+    }
+}
+
+module tray() {
+    union() {
+        tray_body();
+        icons();
+    }
+}
+
+module tray_body() {
+    difference() {
+        body();
+        // compartments
+        for (k = [0 : 2])
+            translate([wall, comp_y0(k), floor_t])
+                scoop_cavity([inner_x, comp_y[k], tray_h], scoop_r);
+        // lower the dividers below the rim, so the foot of the tray above
+        // clears them
+        translate([wall, wall, tray_h - divider_drop])
+            cube([inner_x, tray_y - 2 * wall, divider_drop + 1]);
+    }
+}
+
+// capacity check: volume of each compartment below the divider tops
+for (k = [0 : 2])
+    echo(str(names[k], " compartment: ", inner_x, " x ", comp_y[k], " mm"));
+
+/* [Icons] */
+icon_h    = 0.6;     // relief height
+fish_w    = 40;      // fish icon width
+wood_h    = 24;      // wood icon height
+coin_d    = [20, 16];  // the 5 and 1 coin icons, at the real coins' sizes
+coin_gap  = 6;
+
+// raised icons, standing on the compartment floors
+module icons() {
+    cx = tray_x / 2;
+    function cy(k) = comp_y0(k) + comp_y[k] / 2;
+    translate([0, 0, floor_t - 0.01]) {
+        translate([cx, cy(0)]) emboss("fish", fish_w, "w", icon_h);
+        translate([cx, cy(1)]) emboss("wood", wood_h, "h", icon_h);
+        // the pair of coins, centered as a group
+        pair = coin_d[0] + coin_gap + coin_d[1];
+        translate([cx - pair / 2 + coin_d[0] / 2, cy(2)])
+            emboss("coin_5", coin_d[0], "w", icon_h);
+        translate([cx + pair / 2 - coin_d[1] / 2, cy(2)])
+            emboss("coin_1", coin_d[1], "w", icon_h);
+    }
+}
+
+// the flat part of each floor, inside the rounded scoop edges
+for (k = [0 : 2])
+    echo(str(names[k], " floor, flat part: ", inner_x - 2 * scoop_r, " x ",
+             comp_y[k] - 2 * scoop_r, " mm"));
+
+// ---------- output ----------
+// uniquely named part, for assembly.scad
+module supply_tray_part() { tray(); }
+supply_tray_h    = tray_h;
+supply_tray_nest = nest;
+
+if (part == "stack") {
+    color("lightsteelblue") tray();
+    color("lightblue") translate([0, 0, tray_h - nest]) tray();
+}
+else tray();
