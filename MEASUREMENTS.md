@@ -22,7 +22,7 @@ A single cardboard board or tile measures 2 mm thick. Stacks are thicker than 2 
 | Action board | 179 mm | 165 mm | 1 | measured as 7 1/16 x 6 1/2 in |
 | Elder board | 179 mm | 165 mm | 1 | measured, same as the action board |
 | A building board | 210 mm | 179 mm | 1 | measured as 8 1/4 x 7 1/16 in |
-| B building board | 140 mm | 165 mm | 1 | measured |
+| B building board | 139 mm | 179 mm | 1 | measured as 139 mm x 7 1/16 in |
 | Imitation tile | 166 mm | 21 mm | 1 | measured |
 | Rulebook | about box size | about box size | 1 | 1 to 2 mm thick, measured. The appendix is not in the box. |
 
