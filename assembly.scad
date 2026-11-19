@@ -127,7 +127,7 @@ module board_layout() {
     board("Action", [165, 179], [xm, (box[1] - 179) / 2], 1, "peru");
     board("Elder", [165, 179], [xm, (box[1] - 179) / 2], 2, "burlywood");
     board("B building", [165, 140], [xm, ya], 3, "tan");
-    board("Imitation", [167, 21], [xm - 1, ya + 210 - 21], 3, "orange");
+    board("Imitation", [166, 21], [xm - 0.5, ya + 210 - 21], 3, "orange");
     // layers 4-5: the five player elder boards run along the box, as long
     // as the player boards, in rows of 2, 2 and 1 across the box width.
     // They rest on the deck tray and on the medium boards.
