@@ -66,8 +66,9 @@ pocket_gap   = 2;    // solid strip between the two pockets
 // It is half an ellipsoid centered on the disc edge.
 wedge_angles  = [135];             // direction from the center
 wedge_len     = 7;                 // half length, along the diagonal
-wedge_w       = 6;                 // half width, across the diagonal
+wedge_w       = 9;                 // half width, across the diagonal (was 6)
 wedge_below   = 3;                 // depth below the disc ledge, at the disc edge
+wedge_fillet  = 1.5;               // rounded edge where the wedge meets the top
 
 /* [Guest tray] */
 bowl_wall = 1.6;
@@ -124,10 +125,32 @@ module kit() {
         // finger wedges at the disc edge
         for (a = wedge_angles)
             translate([c + lid_d / 2 * cos(a), c + lid_d / 2 * sin(a), top_z])
-                rotate(a)
-                    scale([wedge_len, wedge_w, lid_depth + wedge_below])
-                        sphere(r = 1, $fn = 48);
+                rotate(a) wedge();
     }
+}
+
+// finger wedge cutter: half an ellipsoid below z = 0, built from thin
+// elliptical slices, with a rounded edge of radius wedge_fillet at the top
+wedge_d = lid_depth + wedge_below;
+function wedge_g(d) = d >= wedge_fillet ? 0
+    : wedge_fillet - sqrt(pow(wedge_fillet, 2) - pow(wedge_fillet - d, 2));
+function wedge_s(d) = sqrt(max(0, 1 - pow(d / wedge_d, 2)));
+wedge_steps = [for (i = [0 : 12]) wedge_fillet * (1 - cos(90 * i / 12))]   // fine near the top
+            ;
+wedge_depths = concat(wedge_steps,
+                      [for (i = [1 : 16]) wedge_fillet + (wedge_d - wedge_fillet) * sin(90 * i / 16)]);
+module wedge_slice(d) {
+    translate([0, 0, -d - 0.01])
+        linear_extrude(0.02)
+            scale([wedge_len * wedge_s(d) + wedge_g(d) + 0.01,
+                   wedge_w * wedge_s(d) + wedge_g(d) + 0.01])
+                circle(r = 1, $fn = 96);
+}
+module wedge() {
+    for (i = [0 : len(wedge_depths) - 2])
+        hull() { wedge_slice(wedge_depths[i]); wedge_slice(wedge_depths[i + 1]); }
+    // reach above the top, so the cut is clean
+    hull() { wedge_slice(0); translate([0, 0, 1]) wedge_slice(0); }
 }
 
 module bits() {
@@ -157,8 +180,8 @@ echo(str("Worker pocket farthest from center: ", abs(worker_x) + worker_d / 2,
          " mm across, ", share_size[1] / 2, " mm along; lid radius ", lid_d / 2));
 // thinnest wall between a wedge and the two nearby sides: sample the
 // wedge outline at the top surface
-function wedge_pt(a, t) = [lid_d / 2 * cos(a) + wedge_len * cos(t) * cos(a) - wedge_w * sin(t) * sin(a),
-                           lid_d / 2 * sin(a) + wedge_len * cos(t) * sin(a) + wedge_w * sin(t) * cos(a)];
+function wedge_pt(a, t) = [lid_d / 2 * cos(a) + (wedge_len + wedge_fillet) * cos(t) * cos(a) - (wedge_w + wedge_fillet) * sin(t) * sin(a),
+                           lid_d / 2 * sin(a) + (wedge_len + wedge_fillet) * cos(t) * sin(a) + (wedge_w + wedge_fillet) * sin(t) * cos(a)];
 wedge_reach = max([for (a = wedge_angles, t = [0 : 5 : 355])
                    max(abs(wedge_pt(a, t)[0]), abs(wedge_pt(a, t)[1]))]);
 echo(str("Thinnest wall beside a wedge: ", size / 2 - wedge_reach, " mm"));
