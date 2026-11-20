@@ -227,8 +227,13 @@ icon_relief  = 0.6;
 label_size  = 4.5;
 label_depth = 0.6;
 label_font  = "Liberation Sans:style=Bold";
-// flat top left of the finger dip and its fillet
-label_x     = (wells_x[0] + well_len / 2 - turn_dip[0] / 2 - fillet_r) / 2;
+// the left edge of each label lines up with the end of the wells.
+// label_half_w is half the width of "5P" at this size, measured
+label_half_w = 3.73;
+label_x     = wells_x[0] + label_half_w;
+// the right edge must stay on the flat top, short of the finger dip fillet
+assert(label_x + label_half_w < wells_x[0] + well_len / 2 - turn_dip[0] / 2 - fillet_r,
+       "well labels run into the finger dip");
 
 module turn_bits_tray() {
     s = turn_bits;
