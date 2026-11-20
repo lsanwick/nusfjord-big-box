@@ -40,7 +40,8 @@ deck_counts = [44, 44, 44, 44, 44, 44, 45, 25];
 
 /* [Walls] */
 div_t     = 1.6;
-end_wall  = 1.6;               // walls at the two ends of the row of slots
+end_wall  = 2.5;               // walls at the two ends of the row of slots,
+                               // as thick as the card-end walls
 bottom_chamfer = 0.4;
 corner_r  = 3;
 

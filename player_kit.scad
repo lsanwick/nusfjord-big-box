@@ -1,28 +1,27 @@
-// Nusfjord Big Box insert: player kit (print 5) and guest tray (print 1).
-// Both share one footprint and stack two high in the kit column of the box
-// (see layout.scad): kit on kit, kit on kit, and the guest tray on the
-// fifth kit.
+// Nusfjord Big Box insert: player kit (print 5) and spare bits tray (print 1).
+// Both share one footprint and stack two high in the kit grid of the box
+// (see assembly.scad): kit on kit, kit on kit, and the spare bits tray on
+// the fifth kit.
 //
 // Player kit: the 68 mm personal supply disc is the lid. It sits flush in a
 // shallow recess at the top. Under it, one pocket holds the 3 worker discs
 // and one oval pocket holds the 5 share tiles. A finger wedge in one corner reaches
 // under the disc's edge, so you can tip the disc up.
-// Each pocket has a tilt relief: a wedge-shaped dip under one end of its
-// floor. Press that end (marked by a dot on the ledge) and the stack pivots,
-// lifting the far end out of the pocket so you can grab it.
+// The pockets have flat floors. To empty them, lift off the disc and tip the
+// kit over into your hand.
 //
-// Guest tray: a scooped bowl for the 32 guest meeples, with a guest icon
-// embossed on its floor, in the same filament.
+// Spare bits tray: a plain scooped bowl for the first player ship, the boat
+// and raft tiles and other loose bits. The guests have their own trays
+// (guest_tray.scad).
 //
 // Nesting, as on the supply trays: every piece has a square foot under it
 // that drops into a shallow square pocket in the top of the kit below. The
 // upper piece rests on the lower rim with its 45 deg chamfer, and its foot
 // hangs just above the lower kit's disc, holding the disc in place.
 //
-//   part = "kit" | "guest" | "stack"
-//   ("stack" shows a kit under the guests)
+//   part = "kit" | "bits" | "stack"
+//   ("stack" shows a kit under the spare bits tray)
 
-use <icons/emboss.scad>
 
 part = "kit";
 
@@ -48,7 +47,9 @@ top_z     = height - pocket_depth; // nesting pocket floor
 /* [Player kit] */
 disc_d    = 68;      // personal supply disc, used as the lid
 disc_t    = 2.1;
-disc_clear = 0.5;    // gap around the disc
+disc_clear = 0.4;    // gap around the disc. Not 0.5: that makes the recess
+                     // touch the nesting pocket wall, which leaves
+                     // non-manifold edges
 lid_d     = disc_d + 2 * disc_clear;
 lid_depth = disc_t + 0.2;          // the disc sits just below the pocket floor
 ledge_z   = top_z - lid_depth;     // the disc rests here
@@ -59,11 +60,7 @@ worker_depth = 3 * 4 + 0.5;
 share_size   = [26.5, 40.5];
 share_depth  = 5 * 2.1 + 0.5;
 pocket_gap   = 2;    // solid strip between the two pockets
-// tilt relief: pivot one third along each pocket, dip at the pressed end
-tilt_depth   = 3;
-tilt_pivot   = 1 / 3;
-dot_d        = 3;    // press marker on the ledge
-dot_depth    = 0.4;
+
 // finger wedge: a small rounded dip at the disc edge, in a corner on the
 // worker disc side (the share pocket comes too close on the other side).
 // It is half an ellipsoid centered on the disc edge.
@@ -73,10 +70,8 @@ wedge_w       = 6;                 // half width, across the diagonal
 wedge_below   = 3;                 // depth below the disc ledge, at the disc edge
 
 /* [Guest tray] */
-guest_wall = 1.6;
+bowl_wall = 1.6;
 scoop_r    = 10;
-guest_icon_h    = 26;    // guest icon height
-guest_icon_relief = 0.6;
 
 $fn = 96;
 
@@ -126,17 +121,6 @@ module kit() {
         translate([c + share_x, c, ledge_z - share_depth])
             scale([share_size[0] / share_size[1], 1, 1])
                 cylinder(d = share_size[1], h = share_depth + 1);
-        // tilt reliefs: the worker pocket tips along X (pressed end toward
-        // the outer edge), the share pocket tips along Y
-        translate([c + worker_x, c, 0])
-            tilt_relief(worker_d, worker_d, ledge_z - worker_depth, 0);
-        translate([c + share_x, c, 0])
-            tilt_relief(share_size[0], share_size[1], ledge_z - share_depth, 90);
-        // press markers on the ledge, just past the pressed end of each pocket
-        translate([c + worker_x - worker_d / 2 - 3, c, ledge_z - dot_depth])
-            cylinder(d = dot_d, h = 1, $fn = 24);
-        translate([c + share_x, c - share_size[1] / 2 - 3, ledge_z - dot_depth])
-            cylinder(d = dot_d, h = 1, $fn = 24);
         // finger wedges at the disc edge
         for (a = wedge_angles)
             translate([c + lid_d / 2 * cos(a), c + lid_d / 2 * sin(a), top_z])
@@ -146,38 +130,11 @@ module kit() {
     }
 }
 
-// Wedge under one end of a pocket floor. Pocket footprint is w x l (an
-// ellipse), centered on the origin; rot = 0 tips along X, 90 along Y.
-// The dip starts at the pivot line (depth 0) and deepens to tilt_depth at
-// the pressed end, on the negative side.
-module tilt_relief(w, l, floor_z, rot) {
-    len = rot == 0 ? w : l;
-    pivot = -len / 2 + len * tilt_pivot;
-    intersection() {
-        // pocket footprint, extended down
-        translate([0, 0, floor_z - tilt_depth - 0.01])
-            scale([w / l, 1, 1]) cylinder(d = l, h = tilt_depth + 0.02);
-        // wedge, built along X and turned for the Y case
-        rotate(rot == 0 ? 0 : 90)
-            translate([0, l + w, 0]) rotate([90, 0, 0])
-                linear_extrude(2 * (l + w))
-                    polygon([[pivot, floor_z + 0.01], [-len / 2 - 1, floor_z + 0.01],
-                             [-len / 2 - 1, floor_z - tilt_depth]]);
-    }
-}
-
-module guest() {
-    union() {
-        guest_bowl();
-        guest_icon();
-    }
-}
-
-module guest_bowl() {
-    w = size - 2 * guest_wall;
+module bits() {
+    w = size - 2 * bowl_wall;
     difference() {
         body();
-        translate([guest_wall, guest_wall, floor_t])
+        translate([bowl_wall, bowl_wall, floor_t])
             hull() {
                 for (x = [scoop_r, w - scoop_r], y = [scoop_r, w - scoop_r]) {
                     translate([x, y, scoop_r]) sphere(r = scoop_r, $fn = 48);
@@ -210,26 +167,16 @@ echo(str("Wedge reaches under the disc by: ",
          " mm, at the disc edge it is ", wedge_below, " mm below the ledge"));
 echo(str("Floor under the worker pocket: ", ledge_z - worker_depth, " mm, under the shares: ",
          ledge_z - share_depth, " mm"));
-echo(str("Floor left under the deepest dip: worker ", ledge_z - worker_depth - tilt_depth,
-         " mm, shares ", ledge_z - share_depth - tilt_depth, " mm"));
-echo(str("Far end rises: ", tilt_depth * (1 - tilt_pivot) / tilt_pivot, " mm when the near end drops ",
-         tilt_depth, " mm"));
-
-// raised guest icon on the bowl floor
-module guest_icon() {
-    translate([size / 2, size / 2, floor_t - 0.01])
-        emboss("guest", guest_icon_h, "h", guest_icon_relief);
-}
-echo(str("Guest bowl floor, flat part: ", size - 2 * guest_wall - 2 * scoop_r, " mm square"));
+echo(str("Spare bits bowl floor, flat part: ", size - 2 * bowl_wall - 2 * scoop_r, " mm square"));
 
 // ---------- output ----------
 // uniquely named parts, for assembly.scad
 module kit_part()   { kit(); }
-module guest_part() { guest(); }
+module bits_part()  { bits(); }
 
-if (part == "guest") guest();
+if (part == "bits") bits();
 else if (part == "stack") {
     color("goldenrod") kit();
-    color("darkkhaki") translate([0, 0, height - nest]) guest();
+    color("darkkhaki") translate([0, 0, height - nest]) bits();
 }
 else if (part == "kit") kit();

@@ -1,15 +1,16 @@
 // Nusfjord Big Box insert: supply tray (print 2).
 // One tray goes to each end of the table. Each holds half of the fish,
 // wood, coins and multiplication tiles. In the box, the two trays stack in
-// the supply column, next to the ship tray (see layout.scad).
+// the lip column, between the deck tray and the medium boards. Their side
+// is the lip that holds the medium board stack in place.
 //
 // Each compartment has rounded floor edges, so pieces scoop out from any
 // side. A chamfered foot on the bottom nests into the tray below, so the
 // stack cannot slide. The dividers sit below the rim, so the foot clears
 // them. To lift a tray, grip a divider.
 //
-// Each compartment has a raised icon embossed in the flat middle of its
-// floor: a fish, a wood piece, and the 5 and 1 coins. They are part of the
+// Four compartments: fish, wood, 5 coins and 1 coins. Each has a raised
+// icon embossed in the flat middle of its floor. The icons are part of the
 // tray and print in the same filament.
 //
 //   part = "tray" | "stack"
@@ -20,9 +21,9 @@ use <icons/emboss.scad>
 part = "tray";
 
 /* [Size, from layout.scad] */
-tray_x    = 93.7;    // across the tray
-tray_y    = 181.4;   // along the tray, the compartments line up this way
-stack_h   = 43.9;    // two trays stacked must fit under the boards
+tray_x    = 48;      // across the tray
+tray_y    = 216;     // along the tray, the compartments line up this way
+stack_h   = 52.3;    // two trays stacked, level with the deck tray
 
 /* [Walls] */
 wall      = 1.6;
@@ -41,20 +42,24 @@ nest      = foot_h + nest_clear;             // how far a tray sinks in
 tray_h    = (stack_h + nest) / 2;
 
 /* [Compartments] */
-// shares of the inside length, by loose volume: fish, wood, coins
-shares    = [0.41, 0.32, 0.27];
-names     = ["Fish", "Wood", "Coins"];
-scoop_r   = 10;      // rounding of the floor edges and inside corners
+// shares of the inside length: fish, wood, 5 coins, 1 coins. The fish and
+// wood wells give up some length to the coins, because the test print showed
+// them only part full. There are 25 ones and 10 fives, so the 1 coin well
+// is the larger of the two.
+shares    = [0.35, 0.29, 0.16, 0.20];
+names     = ["Fish", "Wood", "5 coins", "1 coins"];
+n_comp    = len(shares);
+scoop_r   = 8;       // rounding of the floor edges and inside corners
 divider_drop = nest + 0.3;   // dividers stop this far below the rim
 
 $fn = 48;
 
 // ---------- derived ----------
 inner_x = tray_x - 2 * wall;
-inner_y = tray_y - 2 * wall - 2 * divider_t;
+inner_y = tray_y - 2 * wall - (n_comp - 1) * divider_t;
 comp_y  = [for (s = shares) inner_y * s];
-function comp_y0(k) = wall + (k == 0 ? 0 : comp_y[0] + divider_t)
-                           + (k == 2 ? comp_y[1] + divider_t : 0);
+// start of compartment k, along the tray
+function comp_y0(k) = k == 0 ? wall : comp_y0(k - 1) + comp_y[k - 1] + divider_t;
 
 echo(str("Tray: ", tray_x, " x ", tray_y, " x ", tray_h, " mm, stack ",
          2 * tray_h - nest, " mm"));
@@ -100,7 +105,7 @@ module tray_body() {
     difference() {
         body();
         // compartments
-        for (k = [0 : 2])
+        for (k = [0 : n_comp - 1])
             translate([wall, comp_y0(k), floor_t])
                 scoop_cavity([inner_x, comp_y[k], tray_h], scoop_r);
         // lower the dividers below the rim, so the foot of the tray above
@@ -111,34 +116,31 @@ module tray_body() {
 }
 
 // capacity check: volume of each compartment below the divider tops
-for (k = [0 : 2])
+for (k = [0 : n_comp - 1])
     echo(str(names[k], " compartment: ", inner_x, " x ", comp_y[k], " mm"));
 
 /* [Icons] */
 icon_h    = 0.6;     // relief height
-fish_w    = 40;      // fish icon width
+fish_w    = 24;      // fish icon length, the same as the wood icon height
 wood_h    = 24;      // wood icon height
-coin_d    = [20, 16];  // the 5 and 1 coin icons, at the real coins' sizes
-coin_gap  = 6;
+coin_d    = [16, 16];  // the 5 and 1 coin icons. The 5 icon is smaller than
+                       // the real coin, so it fits the flat floor of its well
 
-// raised icons, standing on the compartment floors
+// raised icons, standing on the compartment floors. The tray is narrow, so
+// the fish lies along the tray.
 module icons() {
     cx = tray_x / 2;
     function cy(k) = comp_y0(k) + comp_y[k] / 2;
     translate([0, 0, floor_t - 0.01]) {
-        translate([cx, cy(0)]) emboss("fish", fish_w, "w", icon_h);
+        translate([cx, cy(0)]) rotate(90) emboss("fish", fish_w, "w", icon_h);
         translate([cx, cy(1)]) emboss("wood", wood_h, "h", icon_h);
-        // the pair of coins, centered as a group
-        pair = coin_d[0] + coin_gap + coin_d[1];
-        translate([cx - pair / 2 + coin_d[0] / 2, cy(2)])
-            emboss("coin_5", coin_d[0], "w", icon_h);
-        translate([cx + pair / 2 - coin_d[1] / 2, cy(2)])
-            emboss("coin_1", coin_d[1], "w", icon_h);
+        translate([cx, cy(2)]) emboss("coin_5", coin_d[0], "w", icon_h);
+        translate([cx, cy(3)]) emboss("coin_1", coin_d[1], "w", icon_h);
     }
 }
 
 // the flat part of each floor, inside the rounded scoop edges
-for (k = [0 : 2])
+for (k = [0 : n_comp - 1])
     echo(str(names[k], " floor, flat part: ", inner_x - 2 * scoop_r, " x ",
              comp_y[k] - 2 * scoop_r, " mm"));
 
