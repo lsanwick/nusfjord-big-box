@@ -81,17 +81,22 @@ module scoop_cavity(size, r) {
 
 // outer body with the chamfered nesting foot
 module body() {
+    // straight-sided foot. It is kept out of the hull: a hull would run one
+    // slope from the bottom edge of the foot, and the piece would ride high
+    // on the rim below instead of dropping into it.
+    linear_extrude(foot_h) foot_outline();
+    // 45 deg chamfer from the top of the foot to the full outline
     hull() {
-        // straight-sided foot
-        translate([foot_in, foot_in, 0])
-            linear_extrude(foot_h)
-                rounded_rect([tray_x - 2 * foot_in, tray_y - 2 * foot_in],
-                             max(corner_r - foot_in, 0.5));
-        // full outline from the top of the 45 deg chamfer up
+        translate([0, 0, foot_h - 0.01]) linear_extrude(0.01) foot_outline();
         translate([0, 0, foot_h + foot_in])
             linear_extrude(tray_h - foot_h - foot_in)
                 rounded_rect([tray_x, tray_y], corner_r);
     }
+}
+
+module foot_outline() {
+    translate([foot_in, foot_in])
+        rounded_rect([tray_x - 2 * foot_in, tray_y - 2 * foot_in], max(corner_r - foot_in, 0.5));
 }
 
 module tray() {

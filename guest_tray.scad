@@ -5,8 +5,8 @@
 //
 // One long compartment with rounded floor edges, so the meeples scoop out
 // from any side. A raised guest icon sits in the middle of the floor. A
-// chamfered foot on the bottom nests inside the walls of the tray below, as
-// on the supply trays.
+// chamfered foot on the bottom drops into a shallow pocket at the top of the
+// tray below, as on the player kits.
 //
 //   part = "tray" | "stack"
 //   ("stack" shows the two trays nested, to check fit)
@@ -30,6 +30,7 @@ nest_clear = 0.25;
 foot_h    = 1.6;
 foot_in   = wall + nest_clear;
 nest      = foot_h + nest_clear;
+pocket_depth = foot_h + 0.3;   // the foot hangs 0.3 mm above the pocket floor
 tray_h    = (stack_h + nest) / 2;
 
 /* [Bowl] */
@@ -50,20 +51,36 @@ module rounded_rect(size, r) {
 }
 
 module body() {
+    // straight-sided foot. It is kept out of the hull: a hull would run one
+    // slope from the bottom edge of the foot, and the piece would ride high
+    // on the rim below instead of dropping into it.
+    linear_extrude(foot_h) foot_outline();
+    // 45 deg chamfer from the top of the foot to the full outline
     hull() {
-        translate([foot_in, foot_in, 0])
-            linear_extrude(foot_h)
-                rounded_rect([tray_x - 2 * foot_in, tray_y - 2 * foot_in],
-                             max(corner_r - foot_in, 0.5));
+        translate([0, 0, foot_h - 0.01]) linear_extrude(0.01) foot_outline();
         translate([0, 0, foot_h + foot_in])
             linear_extrude(tray_h - foot_h - foot_in)
                 rounded_rect([tray_x, tray_y], corner_r);
     }
 }
 
+module foot_outline() {
+    translate([foot_in, foot_in])
+        rounded_rect([tray_x - 2 * foot_in, tray_y - 2 * foot_in], max(corner_r - foot_in, 0.5));
+}
+
+// pocket at the top for the foot of the tray above. The bowl has large
+// corner curves, so without it the small foot corners land on the bowl wall.
+module nest_pocket() {
+    translate([wall, wall, tray_h - pocket_depth])
+        linear_extrude(pocket_depth + 1)
+            rounded_rect([tray_x - 2 * wall, tray_y - 2 * wall], corner_r - wall);
+}
+
 module tray() {
     difference() {
         body();
+        nest_pocket();
         translate([wall, wall, floor_t])
             hull()
                 for (x = [scoop_r, inner[0] - scoop_r], y = [scoop_r, inner[1] - scoop_r]) {

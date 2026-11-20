@@ -83,17 +83,22 @@ module rounded_rect(s, r) {
 
 // square body with rounded corners and the nesting foot underneath
 module body() {
+    // straight-sided foot. It is kept out of the hull: a hull would run one
+    // slope from the bottom edge of the foot, and the piece would ride high
+    // on the rim below instead of dropping into it.
+    linear_extrude(foot_h) foot_outline();
+    // 45 deg chamfer from the top of the foot to the full outline
     hull() {
-        // straight-sided foot
-        translate([foot_in, foot_in, 0])
-            linear_extrude(foot_h)
-                rounded_rect([size - 2 * foot_in, size - 2 * foot_in],
-                             corner_r - foot_in);
-        // full outline from the top of the 45 deg chamfer up
+        translate([0, 0, foot_h - 0.01]) linear_extrude(0.01) foot_outline();
         translate([0, 0, foot_h + foot_in])
             linear_extrude(height - foot_h - foot_in)
                 rounded_rect([size, size], corner_r);
     }
+}
+
+module foot_outline() {
+    translate([foot_in, foot_in])
+        rounded_rect([size - 2 * foot_in, size - 2 * foot_in], corner_r - foot_in);
 }
 
 // square pocket in the top, for the foot of the piece above
@@ -157,6 +162,7 @@ module bits() {
     w = size - 2 * bowl_wall;
     difference() {
         body();
+        nest_pocket();   // so any piece can also nest on top of this tray
         translate([bowl_wall, bowl_wall, floor_t])
             hull() {
                 for (x = [scoop_r, w - scoop_r], y = [scoop_r, w - scoop_r]) {
