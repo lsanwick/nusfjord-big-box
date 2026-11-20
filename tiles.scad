@@ -146,8 +146,12 @@ module u_dip_y(center_y, w, depth, top, x0, x1) {
 module forest_tray() {
     difference() {
         block(forest);
+        // the inside corners follow the outer rounding, so the wall stays
+        // wall thick at the corners. Square inside corners left only
+        // 0.45 mm there.
         translate([wall, wall, forest_floor])
-            cube([forest[0] - 2 * wall, forest[1] - 2 * wall, forest[2]]);
+            linear_extrude(forest[2])
+                rounded_rect([forest[0] - 2 * wall, forest[1] - 2 * wall], corner_r - wall);
         // dip through both long walls, at the middle of the tray
         rotate(-90) translate([-forest[1], 0, 0])
             u_dip(forest[1] / 2, forest_dip[0], forest_dip[1], forest[2], forest[0]);
