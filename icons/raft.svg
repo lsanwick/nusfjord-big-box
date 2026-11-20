@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42.65 100.00" width="42.65" height="100.00">
-<!-- promo elder raft tile, drawn from a photo: the tile outline, and the
-     raft seen from above with its sail, enlarged so they read when small -->
+<!-- promo elder raft tile, drawn from a photo: the tile outline and the
+     raft seen from above, at its true size and place on the tile -->
 <path fill="black" fill-rule="evenodd" d="M 6.62,0.00 L 36.03,0.00 A 6.62,6.62 0 0 1 42.65,6.62 L 42.65,93.38 A 6.62,6.62 0 0 1 36.03,100.00 L 6.62,100.00 A 6.62,6.62 0 0 1 0.00,93.38 L 0.00,6.62 A 6.62,6.62 0 0 1 6.62,0.00 Z M 6.91,6.76 L 35.74,6.76 A 0.15,0.15 0 0 1 35.88,6.91 L 35.88,93.09 A 0.15,0.15 0 0 1 35.74,93.24 L 6.91,93.24 A 0.15,0.15 0 0 1 6.76,93.09 L 6.76,6.91 A 0.15,0.15 0 0 1 6.91,6.76 Z"/>
-<path fill="black" d="M 13.79,30.00 L 32.38,30.00 L 32.38,64.12 L 13.79,64.12 Z"/>
-<path fill="black" d="M 24.15,38.71 L 26.50,42.00 L 22.26,51.41 L 16.15,62.71 L 8.15,76.35 L 4.85,74.94 L 8.62,64.12 L 14.74,50.94 L 20.38,41.53 Z"/>
+<path fill="black" d="M 16.32,62.50 L 27.94,62.50 L 27.94,83.82 L 16.32,83.82 Z"/>
 </svg>
