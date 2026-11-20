@@ -7,7 +7,9 @@
 //   turn_bits   turn order tiles: tiles for 2 to 5 players on edge, standing
 //               across the tray, one well per player count, a slot along the
 //               far side for the 1-player "Solo Game" tile, and a small
-//               scooped pocket between them.
+//               scooped pocket between them for the first player ship and
+//               the promo elder raft tiles, with a raised icon for each.
+//               The walls between the wells carry cut labels "5P" to "2P".
 //   ship        ship tiles on edge in two rows: 7 schooners in one row,
 //               6 cutters and 6 sloops end to end in the other. Each slot
 //               fits its tile length, so no stack slides.
@@ -16,6 +18,8 @@
 // pinch a stack by its faces.
 //
 //   part = "forest" | "turn_bits" | "ship" | "all"
+
+use <icons/emboss.scad>
 
 part = "all";
 
@@ -211,6 +215,20 @@ solo_x    = turn_bits[0] - solo_outer - solo_t;   // inner face of the solo slot
 // small scooped pocket between the wells and the solo slot
 pocket_x  = [wells_x[1] + wall, solo_x - wall];
 pocket_depth = 20;
+pocket_r  = 4;       // scoop radius. 4 mm, not 6, so the flat floor is
+                     // 11.2 mm wide, enough for the icons
+// raised icons on the pocket floor, for the pieces kept there: the first
+// player ship and the promo elder raft tile. Each runs along the pocket (Y).
+pocket_icons = [["ship", 18, "w", 90], ["raft", 20, "h", 0]];   // name, length along Y, which side of the icon that is, turn
+icon_relief  = 0.6;
+// well labels, cut into the top of the wall before each well (the wells
+// are too narrow to label). Cut, not raised, because the boards lie on
+// the top of the tray.
+label_size  = 4.5;
+label_depth = 0.6;
+label_font  = "Liberation Sans:style=Bold";
+// flat top left of the finger dip and its fillet
+label_x     = (wells_x[0] + well_len / 2 - turn_dip[0] / 2 - fillet_r) / 2;
 
 module turn_bits_tray() {
     s = turn_bits;
@@ -238,12 +256,23 @@ module turn_bits_tray() {
         u_dip_y(s[1] / 2, solo_dip[0], solo_dip[1], s[2], solo_x, s[0] + 1);
         // pocket
         pocket([pocket_x[0], wall], [pocket_x[1] - pocket_x[0], s[1] - 2 * wall], pocket_depth);
+        // well labels: "5P" and so on, read with the well above the label
+        for (k = [0 : len(turn_wells) - 1])
+            translate([label_x, well_y(k) - tb_wall / 2, s[2] - label_depth])
+                linear_extrude(label_depth + 1)
+                    text(str(turn_wells[k][0], "P"), size = label_size, font = label_font,
+                         halign = "center", valign = "center");
     }
+    // pocket icons, spaced evenly along the flat floor
+    n = len(pocket_icons);
+    for (i = [0 : n - 1])
+        translate([(pocket_x[0] + pocket_x[1]) / 2, s[1] * (i + 1) / (n + 1), s[2] - pocket_depth - 0.01])
+            rotate(pocket_icons[i][3]) emboss(pocket_icons[i][0], pocket_icons[i][1], pocket_icons[i][2], icon_relief);
 }
 
 // scooped pocket, depth below the rim
 module pocket(pos, size, depth) {
-    r = min(6, size[0] / 2 - 0.1, size[1] / 2 - 0.1);
+    r = min(pocket_r, size[0] / 2 - 0.1, size[1] / 2 - 0.1);
     translate([pos[0], pos[1], turn_bits[2] - depth])
         hull()
             for (x = [r, size[0] - r], y = [r, size[1] - r]) {

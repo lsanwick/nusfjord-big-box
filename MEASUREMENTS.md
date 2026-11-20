@@ -81,8 +81,8 @@ Each of the 5 players has these pieces.
 | Coin | wood, 20 mm across (5) and 16 mm across (1) | 35: 25 of value 1 and 10 of value 5 | two scooped supply trays, half in each | counted by the user, sizes measured. The earlier count of 50 was wrong. All 35 fit in about 90 x 56 x 17 mm (86 cm3), measured packed tight in a bag |
 | Guest | wood, small custom meeple | 32 | separate scooped guest tray | rulebook count, size not measured |
 | Multiplication tile | cardboard | 9 | loose in the two supply trays with the fish and wood | rulebook count, size not measured |
-| First player ship | wood, meeple, 22 mm long, 12 mm high, 8 mm thick | 1 | bits tray | measured |
-| Boat or raft tiles used by an elder | small pieces, size and material not measured | not known | bits tray | user description |
+| First player ship | wood, meeple, 22 mm long, 12 mm high, 8 mm thick | 1 | turn order tray pocket, which has a raised ship icon | measured |
+| Raft tiles used by a promo elder | small cardboard water tile with a raft and sail seen from above | not known | turn order tray pocket, which has a raised raft icon | user description and photo |
 | Cardboard coin | cardboard | 36: 30 of value 1, 3 of value 5 and 3 of value 10 | not stored in the insert unless space is left over | rulebook count. The rulebook counts them apart from the wooden coins |
 
 The fish, wood and coin compartments take the space that is left after the fixed-size trays are placed, so they can be larger than needed.
