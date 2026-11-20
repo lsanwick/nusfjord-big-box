@@ -257,15 +257,30 @@ cutter_x  = wall;
 sloop_x   = cutter_x + slot_l[1] + wall;
 // schooners centered in their row, so both finger dips cross the stack
 schoon_x  = (ship[0] - slot_l[0]) / 2;
+// a slot from floor_t up, with the slot corner nearest c rounded on center c
+module ship_slot(p, size, c) {
+    r = corner_r - wall;
+    corners = [for (x = [p[0], p[0] + size[0]], y = [p[1], p[1] + size[1]]) [x, y]];
+    near = [for (q = corners) norm(q - c)];
+    translate([0, 0, floor_t]) linear_extrude(ship[2])
+        hull()
+            for (k = [0 : 3])
+                if (near[k] == min(near)) translate(c) circle(r = r);
+                else translate(corners[k] - [0.005, 0.005]) square(0.01);
+}
+
 module ship_tray() {
     y2 = 2 * wall + row_w[0];          // second row
     difference() {
         block(ship);
         // row 1: schooners, centered; the ends of the row stay solid
         translate([schoon_x, wall, floor_t]) cube([slot_l[0], row_w[0], ship[2]]);
-        // row 2: cutters, then sloops, end to end
-        translate([cutter_x, y2, floor_t]) cube([slot_l[1], row_w[1], ship[2]]);
-        translate([sloop_x,  y2, floor_t]) cube([slot_l[2], row_w[1], ship[2]]);
+        // row 2: cutters, then sloops, end to end. The corner of each slot
+        // at an outer corner of the tray is rounded on the same center as
+        // the outside, so the wall stays about 1.2 mm thick there. Square
+        // corners left only 0.44 mm.
+        ship_slot([cutter_x, y2], [slot_l[1], row_w[1]], [corner_r, ship[1] - corner_r]);
+        ship_slot([sloop_x, y2], [slot_l[2], row_w[1]], [ship[0] - corner_r, ship[1] - corner_r]);
         // finger dips across both rows, centered on the cutters and sloops
         u_dip(cutter_x + slot_l[1] / 2, ship_dip_w[0], 21, ship[2], ship[1]);
         u_dip(sloop_x + slot_l[2] / 2,  ship_dip_w[1], 21, ship[2], ship[1]);
