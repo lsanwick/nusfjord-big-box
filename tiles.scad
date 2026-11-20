@@ -55,6 +55,10 @@ turn_corner_r = 3;                 // rounded tile corners
 // corners inside a 40 x 42 mm sharp triangle, which made the outline too
 // small, so the tiles sat high. Now the rounded outline itself is 40 x 42.
 tri_r        = [4, 5.5];
+// The first print was tight near the top of the 3 player well, so the top
+// part flares out to this clearance on each side, from the height of the
+// wide-edge corners up.
+tri_top_clear = 1.0;
 // 5 player pentagon, traced from a photo of the tile, point down: centers of
 // the five corner circles and their radius. The corners are much rounder
 // than the 3 mm of the first model. The outline is 42 x 41.8 mm.
@@ -180,8 +184,10 @@ module tile_well(w, h, shape, thick, bottom_z, top_z) {
                 hull() {
                     offset(delta = tile_clear) tile_outline(w, h, shape);
                     // straight walls above the widest point, so tiles lift out
-                    translate([-w / 2 - tile_clear, (shape == 5 ? pent_widest : h) - 0.01])
-                        square([w + 2 * tile_clear, top_z - bottom_z]);
+                    c = shape == 3 ? tri_top_clear : tile_clear;
+                    z0 = shape == 5 ? pent_widest : shape == 3 ? h - 2 * tri_r[1] : h;
+                    translate([-w / 2 - c, z0 - 0.01])
+                        square([w + 2 * c, top_z - bottom_z]);
                 }
                 translate([-w, 0]) square([2 * w, top_z - bottom_z]);
             }
