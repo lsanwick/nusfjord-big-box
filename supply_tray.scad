@@ -5,7 +5,7 @@
 // is the lip that holds the medium board stack in place.
 //
 // Each compartment has rounded floor edges, so pieces scoop out from any
-// side. A chamfered foot on the bottom nests into the tray below, so the
+// side. A foot on the bottom nests into the tray below, so the
 // stack cannot slide. The dividers sit below the rim, so the foot clears
 // them. To lift a tray, grip a divider.
 //
@@ -17,6 +17,7 @@
 //   ("stack" shows two trays nested, to check fit)
 
 use <icons/emboss.scad>
+include <nest.scad>
 
 part = "tray";
 
@@ -31,14 +32,10 @@ floor_t   = 1.2;
 divider_t = 1.6;
 corner_r  = 3;       // outer vertical corners
 
-/* [Nesting foot] */
-// The foot is a straight-sided step, inset by wall + clearance, that drops
-// inside the tray below. Above it, a 45 deg chamfer widens to the full tray.
-nest_clear = 0.25;   // gap between the foot and the walls of the tray below
-foot_h    = 1.6;     // straight part of the foot
-foot_in   = wall + nest_clear;
-// the chamfer touches the rim of the tray below nest_clear above the foot
-nest      = foot_h + nest_clear;             // how far a tray sinks in
+/* [Nesting, see nest.scad] */
+// A straight foot drops inside the tray below, and a 45 deg seat on the
+// upper tray rests on a matching seat cut into the lower rim.
+nest      = nest_sink;               // how far a tray sinks in
 tray_h    = (stack_h + nest) / 2;
 
 /* [Compartments] */
@@ -79,25 +76,8 @@ module scoop_cavity(size, r) {
     }
 }
 
-// outer body with the chamfered nesting foot
-module body() {
-    // straight-sided foot. It is kept out of the hull: a hull would run one
-    // slope from the bottom edge of the foot, and the piece would ride high
-    // on the rim below instead of dropping into it.
-    linear_extrude(foot_h) foot_outline();
-    // 45 deg chamfer from the top of the foot to the full outline
-    hull() {
-        translate([0, 0, foot_h - 0.01]) linear_extrude(0.01) foot_outline();
-        translate([0, 0, foot_h + foot_in])
-            linear_extrude(tray_h - foot_h - foot_in)
-                rounded_rect([tray_x, tray_y], corner_r);
-    }
-}
-
-module foot_outline() {
-    translate([foot_in, foot_in])
-        rounded_rect([tray_x - 2 * foot_in, tray_y - 2 * foot_in], max(corner_r - foot_in, 0.5));
-}
+// outer body with the nesting foot
+module body() { nest_body([tray_x, tray_y], tray_h, corner_r, wall); }
 
 module tray() {
     union() {
@@ -113,10 +93,9 @@ module tray_body() {
         for (k = [0 : n_comp - 1])
             translate([wall, comp_y0(k), floor_t])
                 scoop_cavity([inner_x, comp_y[k], tray_h], scoop_r);
-        // lower the dividers below the rim, so the foot of the tray above
-        // clears them
-        translate([wall, wall, tray_h - divider_drop])
-            cube([inner_x, tray_y - 2 * wall, divider_drop + 1]);
+        // nesting pocket and seat. It also lowers the dividers below the
+        // rim, so the foot of the tray above clears them.
+        nest_recess([tray_x, tray_y], tray_h, corner_r, wall, divider_drop);
     }
 }
 

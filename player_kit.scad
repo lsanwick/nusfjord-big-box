@@ -14,14 +14,16 @@
 // and raft tiles and other loose bits. The guests have their own trays
 // (guest_tray.scad).
 //
-// Nesting, as on the supply trays: every piece has a square foot under it
-// that drops into a shallow square pocket in the top of the kit below. The
-// upper piece rests on the lower rim with its 45 deg chamfer, and its foot
-// hangs just above the lower kit's disc, holding the disc in place.
+// Nesting (nest.scad): every piece has a square foot under it that drops
+// into a shallow square pocket in the top of the piece below. The upper
+// piece rests on a 45 deg seat cut into the lower rim, and its foot hangs
+// just above the lower kit's disc, holding the disc in place.
 //
 //   part = "kit" | "bits" | "stack"
 //   ("stack" shows a kit under the spare bits tray)
 
+
+include <nest.scad>
 
 part = "kit";
 
@@ -34,13 +36,9 @@ floor_t   = 1.2;
 corner_r  = 3;       // outer vertical corners
 rim       = 1.2;     // side wall around the nesting pocket
 
-/* [Nesting] */
-nest_clear = 0.25;   // gap between a foot and the pocket walls below it
-foot_h    = 1.6;     // straight part of the foot
-foot_in   = rim + nest_clear;
-// the chamfer touches the rim below nest_clear above the foot
-nest      = foot_h + nest_clear;   // how far a piece sinks into the one below
-pocket_depth = foot_h + 0.3;       // the foot hangs 0.3 mm above the pocket floor
+/* [Nesting, see nest.scad] */
+nest      = nest_sink;             // how far a piece sinks into the one below
+pocket_depth = nest + 0.05;        // the foot hangs just above the pocket floor
 height    = (stack_h + nest) / 2;
 top_z     = height - pocket_depth; // nesting pocket floor
 
@@ -82,30 +80,11 @@ module rounded_rect(s, r) {
 }
 
 // square body with rounded corners and the nesting foot underneath
-module body() {
-    // straight-sided foot. It is kept out of the hull: a hull would run one
-    // slope from the bottom edge of the foot, and the piece would ride high
-    // on the rim below instead of dropping into it.
-    linear_extrude(foot_h) foot_outline();
-    // 45 deg chamfer from the top of the foot to the full outline
-    hull() {
-        translate([0, 0, foot_h - 0.01]) linear_extrude(0.01) foot_outline();
-        translate([0, 0, foot_h + foot_in])
-            linear_extrude(height - foot_h - foot_in)
-                rounded_rect([size, size], corner_r);
-    }
-}
-
-module foot_outline() {
-    translate([foot_in, foot_in])
-        rounded_rect([size - 2 * foot_in, size - 2 * foot_in], corner_r - foot_in);
-}
+module body() { nest_body([size, size], height, corner_r, rim); }
 
 // square pocket in the top, for the foot of the piece above
 module nest_pocket() {
-    translate([rim, rim, top_z])
-        linear_extrude(pocket_depth + 1)
-            rounded_rect([size - 2 * rim, size - 2 * rim], corner_r - rim);
+    nest_recess([size, size], height, corner_r, rim, pocket_depth);
 }
 
 // pocket centers, side by side across the kit, centered as a pair
@@ -178,7 +157,7 @@ c = size / 2;
 corner_dist = c * sqrt(2) - corner_r * (sqrt(2) - 1);   // center to the rounded corner
 echo(str("Piece: ", size, " x ", size, " x ", height, " mm, nested stack ", 2 * height - nest, " mm"));
 echo(str("Disc top to the foot above: ", (height - nest) - (ledge_z + disc_t), " mm"));
-echo(str("Pocket walls: ", rim, " mm, foot clearance ", nest_clear, " mm"));
+echo(str("Pocket walls: ", rim, " mm, foot clearance ", nest_clear, " mm, sink ", nest, " mm"));
 echo(str("Rim beside the lid recess: ", (size - lid_d) / 2, " mm"));
 echo(str("Pockets side by side: ", pair_w, " mm wide"));
 echo(str("Worker pocket farthest from center: ", abs(worker_x) + worker_d / 2,

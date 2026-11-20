@@ -5,13 +5,14 @@
 //
 // One long compartment with rounded floor edges, so the meeples scoop out
 // from any side. A raised guest icon sits in the middle of the floor. A
-// chamfered foot on the bottom drops into a shallow pocket at the top of the
-// tray below, as on the player kits.
+// foot on the bottom drops into a shallow pocket at the top of the tray
+// below, as on the player kits (nest.scad).
 //
 //   part = "tray" | "stack"
 //   ("stack" shows the two trays nested, to check fit)
 
 use <icons/emboss.scad>
+include <nest.scad>
 
 part = "tray";
 
@@ -25,12 +26,9 @@ wall      = 1.6;
 floor_t   = 1.2;
 corner_r  = 3;
 
-/* [Nesting foot, as on the supply trays] */
-nest_clear = 0.25;
-foot_h    = 1.6;
-foot_in   = wall + nest_clear;
-nest      = foot_h + nest_clear;
-pocket_depth = foot_h + 0.3;   // the foot hangs 0.3 mm above the pocket floor
+/* [Nesting, see nest.scad] */
+nest      = nest_sink;
+pocket_depth = nest + 0.3;     // the foot hangs 0.3 mm above the pocket floor
 tray_h    = (stack_h + nest) / 2;
 
 /* [Bowl] */
@@ -50,31 +48,12 @@ module rounded_rect(size, r) {
     translate([r, r]) offset(r = r) square([size[0] - 2 * r, size[1] - 2 * r]);
 }
 
-module body() {
-    // straight-sided foot. It is kept out of the hull: a hull would run one
-    // slope from the bottom edge of the foot, and the piece would ride high
-    // on the rim below instead of dropping into it.
-    linear_extrude(foot_h) foot_outline();
-    // 45 deg chamfer from the top of the foot to the full outline
-    hull() {
-        translate([0, 0, foot_h - 0.01]) linear_extrude(0.01) foot_outline();
-        translate([0, 0, foot_h + foot_in])
-            linear_extrude(tray_h - foot_h - foot_in)
-                rounded_rect([tray_x, tray_y], corner_r);
-    }
-}
-
-module foot_outline() {
-    translate([foot_in, foot_in])
-        rounded_rect([tray_x - 2 * foot_in, tray_y - 2 * foot_in], max(corner_r - foot_in, 0.5));
-}
+module body() { nest_body([tray_x, tray_y], tray_h, corner_r, wall); }
 
 // pocket at the top for the foot of the tray above. The bowl has large
 // corner curves, so without it the small foot corners land on the bowl wall.
 module nest_pocket() {
-    translate([wall, wall, tray_h - pocket_depth])
-        linear_extrude(pocket_depth + 1)
-            rounded_rect([tray_x - 2 * wall, tray_y - 2 * wall], corner_r - wall);
+    nest_recess([tray_x, tray_y], tray_h, corner_r, wall, pocket_depth);
 }
 
 module tray() {

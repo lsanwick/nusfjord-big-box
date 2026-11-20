@@ -27,12 +27,12 @@ deck_l  = 78;
 
 // part sizes, from the part models
 kit_size  = 71.4;
-nest      = 1.85;                  // how far a nested piece sinks in
-kit_h     = 22.875;                // kits and guest tray
+nest      = 2.55;                  // how far a nested piece sinks in (nest.scad)
+kit_h     = 23.225;                // kits and guest tray
 forest    = [33.96, 142.4, 43.8];  // one of two, as modeled: stack along x
 turn_bits = [71.4, 75.1, 43.9];
 ship      = [93.7, 34.03, 42.2];   // as modeled: rows along x
-supply    = [48, 216, 27.075];     // lip column trays
+supply    = [48, 216, 27.425];     // lip column trays
 med       = [179, 210];            // medium board stack outline (A building)
 
 // along the box: deck tray, lip column (supply trays), then the medium
