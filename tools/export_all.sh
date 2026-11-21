@@ -3,6 +3,8 @@
 #
 #   deck_tray.stl                  deck tray, sleeved cards (print 1)
 #   deck_tray_labels.stl           its deck name inlay (load with the tray)
+#   deck_lid.stl                   optional honeycomb lid for the deck tray
+#   deck_lid_logo.stl              its logo inlay (load with the lid)
 #   supply_tray.stl                print 2
 #   player_kit.stl                 print 5
 #   spare_bits_tray.stl            print 1
@@ -32,6 +34,8 @@ export_part() {
 
 export_part deck_tray.stl        deck_tray.scad   -D 'part="tray"'
 export_part deck_tray_labels.stl deck_tray.scad   -D 'part="labels"'
+export_part deck_lid.stl         deck_tray.scad   -D 'part="lid"'
+export_part deck_lid_logo.stl    deck_tray.scad   -D 'part="lid_logo"'
 
 export_part supply_tray.stl       supply_tray.scad -D 'part="tray"'
 export_part player_kit.stl        player_kit.scad  -D 'part="kit"'
