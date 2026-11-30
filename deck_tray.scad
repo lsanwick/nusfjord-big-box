@@ -84,6 +84,14 @@ logo_aspect = 281.26 / 1491.48;   // height / width of the traced logo
 logo_w    = 140;     // logo length, along the lid
 logo_pad  = 4;       // solid panel around the logo
 logo_depth = 0.4;    // logo inlay depth
+// Snap bumps, after the detents of the Boardgame Insert Toolkit: short
+// rounded ridges on the two long walls of the recess catch in grooves in
+// the lid edges. The thin rim flexes out as the lid passes the ridges.
+snap_r    = 0.8;     // ridge radius
+snap_out  = 0.5;     // how far a ridge stands out from the recess wall
+snap_len  = 10;      // ridge length, along the wall
+snap_clear = 0.1;    // gap around a ridge in its groove, when closed
+snap_at   = [0.25, 0.75];   // ridge positions, as a share of the tray width
 
 $fn = 48;
 
@@ -173,6 +181,25 @@ module tray() {
             linear_extrude(lid_recess + 1)
                 rounded_rect([tray_l - 2 * lid_rim, tray_w - 2 * lid_rim], corner_r - lid_rim);
     }
+    snaps();
+}
+
+// ---------- snap bumps ----------
+// a short ridge with round ends, lying along y, centered on the origin
+module snap_ridge(r) {
+    hull()
+        for (y = [-1, 1] * (snap_len / 2 - snap_r))
+            translate([0, y, 0]) sphere(r = r, $fn = 24);
+}
+
+// ridge centers in tray coordinates: x on each long wall, the height of
+// the middle of the closed lid
+snap_x  = lid_rim + snap_out - snap_r;
+snap_z  = tray_h - lid_recess + lid_t / 2;
+snap_centers = [for (f = snap_at, x = [snap_x, tray_l - snap_x]) [x, tray_w * f, snap_z]];
+
+module snaps() {
+    for (c = snap_centers) translate(c) snap_ridge(snap_r);
 }
 
 // ---------- optional lid ----------
@@ -224,8 +251,16 @@ module lid() {
         for (c = hex_centers)
             translate([c[0], c[1], -1]) cylinder(r = hex_R, h = lid_t + 2, $fn = 6);
         translate([0, 0, lid_t - logo_depth]) linear_extrude(1) logo_shape();
+        // grooves for the snap ridges
+        for (c = snap_centers)
+            translate([c[0] - lid_in, c[1] - lid_in, lid_t / 2])
+                snap_ridge(snap_r + snap_clear);
     }
 }
+
+echo(str("Snaps: ", len(snap_centers), " ridges, lid passes them by flexing ",
+         snap_out - lid_clear, " mm, groove depth in the lid edge ",
+         snap_x + snap_r + snap_clear - lid_in, " mm"));
 
 module lid_logo() {
     translate([0, 0, lid_t - logo_depth]) linear_extrude(logo_depth) logo_shape();
