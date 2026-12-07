@@ -27,6 +27,8 @@
 //   logo is the first layers. Load them together as one object with two
 //   parts, like the tray and labels.
 
+include <lib/all.scad>
+
 part    = "assembly";
 
 /* [Footprint, from layout.scad] */
@@ -120,78 +122,51 @@ for (i = [0 : n - 1])
 echo(str("Card-end walls: ", end_x, " mm, raised floor: ", floor_z, " mm"));
 
 // ---------- helpers ----------
-module rounded_rect(s, r) {
-    translate([r, r]) offset(r = r) square([s[0] - 2 * r, s[1] - 2 * r]);
-}
-
-module block(s) {
-    hull() {
-        translate([bottom_chamfer, bottom_chamfer, 0])
-            linear_extrude(0.01)
-                rounded_rect([s[0] - 2 * bottom_chamfer, s[1] - 2 * bottom_chamfer],
-                             corner_r - bottom_chamfer);
-        translate([0, 0, bottom_chamfer])
-            linear_extrude(s[2] - bottom_chamfer)
-                rounded_rect([s[0], s[1]], corner_r);
-    }
-}
-
 // U dip in the XZ plane, centered on the card length, cut across all of Y
-module finger_dip() {
-    cx = tray_l / 2;
-    translate([0, tray_w + 1, 0]) rotate([90, 0, 0])
-        linear_extrude(tray_w + 2)
-            offset(r = -fillet_r) offset(delta = fillet_r)
-                union() {
-                    hull() {
-                        translate([cx, dip_bottom + dip_w / 2]) circle(d = dip_w);
-                        translate([cx - dip_w / 2, tray_h + 5]) square([dip_w, 1]);
-                    }
-                    translate([-10, tray_h]) square([tray_l + 20, 20]);
-                }
+module card_dip() {
+    finger_dip(tray_l / 2, dip_w, tray_h - dip_bottom, tray_h, -1, tray_w + 1, fillet_r);
 }
 
 // one deck name, thickened so a 0.4 mm nozzle prints every stroke
 module label_shape(i) {
     $fn = 12;
-    offset(r = label_bold)
+    bold(label_bold)
         text(deck_names[i], size = min(label_size, slot_w(i) - 3),
              halign = "center", valign = "center", font = label_font);
 }
 
-// label inlay, flush with the slot floors; extra > 0 cuts a clean pocket
-module labels(extra = 0) {
+// label inlay, flush with the slot floors
+module labels() {
     for (i = [0 : n - 1])
-        translate([tray_l / 2, slot_y(i) + slot_w(i) / 2, floor_z - inlay_depth])
-            linear_extrude(inlay_depth + extra) label_shape(i);
+        translate([tray_l / 2, slot_y(i) + slot_w(i) / 2, floor_z])
+            inlay(inlay_depth) label_shape(i);
+}
+
+// the pockets in the slot floors that the inlay fills
+module label_cuts() {
+    for (i = [0 : n - 1])
+        translate([tray_l / 2, slot_y(i) + slot_w(i) / 2, floor_z])
+            engrave(inlay_depth, 0.01) label_shape(i);
 }
 
 // ---------- tray ----------
 module tray() {
     difference() {
-        block([tray_l, tray_w, tray_h]);
+        rbox([tray_l, tray_w, tray_h], corner_r, bottom_chamfer);
         // deck slots
         for (i = [0 : n - 1])
             translate([end_x, slot_y(i), floor_z])
                 cube([slot_l, slot_w(i), tray_h]);
-        finger_dip();
-        labels(0.01);
+        card_dip();
+        label_cuts();
         // lid recess. It also lowers the dividers, so the lid rests on them.
-        translate([lid_rim, lid_rim, tray_h - lid_recess])
-            linear_extrude(lid_recess + 1)
-                rounded_rect([tray_l - 2 * lid_rim, tray_w - 2 * lid_rim], corner_r - lid_rim);
+        translate([0, 0, tray_h - lid_recess])
+            linear_extrude(lid_recess + 1) rrect_in([tray_l, tray_w], corner_r, lid_rim);
     }
     snaps();
 }
 
 // ---------- snap bumps ----------
-// a short ridge with round ends, lying along y, centered on the origin
-module snap_ridge(r) {
-    hull()
-        for (y = [-1, 1] * (snap_len / 2 - snap_r))
-            translate([0, y, 0]) sphere(r = r, $fn = 24);
-}
-
 // ridge centers in tray coordinates: x on each long wall, the height of
 // the middle of the closed lid
 snap_x  = lid_rim + snap_out - snap_r;
@@ -199,7 +174,7 @@ snap_z  = tray_h - lid_recess + lid_t / 2;
 snap_centers = [for (f = snap_at, x = [snap_x, tray_l - snap_x]) [x, tray_w * f, snap_z]];
 
 module snaps() {
-    for (c = snap_centers) translate(c) snap_ridge(snap_r);
+    for (c = snap_centers) translate(c) snap_ridge(snap_len, snap_r);
 }
 
 // ---------- optional lid ----------
@@ -210,36 +185,21 @@ lid_cr   = corner_r - lid_in;
 logo_h   = logo_w * logo_aspect;
 panel    = [logo_h + 2 * logo_pad, logo_w + 2 * logo_pad];   // logo along y
 panel_0  = (lid_size - panel) / 2;
-hex_p    = 2 * hex_r + hex_web;                    // hole to hole
-hex_R    = hex_r / cos(30);                        // center to a point
 
 echo(str("Lid: ", lid_size[0], " x ", lid_size[1], " x ", lid_t, " mm, logo ",
          logo_w, " x ", logo_h, " mm, panel ", panel[0], " x ", panel[1], " mm"));
 
-// a hole is kept only when all of it lies in the honeycomb area, with at
-// least one web of material to the frame and to the logo panel. A hole
-// reaches hex_R across the lid and hex_r along it.
-function hole_ok(c) =
-    c[0] - hex_R >= lid_frame && c[0] + hex_R <= lid_size[0] - lid_frame &&
-    c[1] - hex_r >= lid_frame && c[1] + hex_r <= lid_size[1] - lid_frame &&
-    (c[0] + hex_R <= panel_0[0] - hex_web || c[0] - hex_R >= panel_0[0] + panel[0] + hex_web ||
-     c[1] + hex_r <= panel_0[1] - hex_web || c[1] - hex_r >= panel_0[1] + panel[1] + hex_web);
-
-// centers on a grid centered on the lid. Rows run along the lid (y); every
-// other row shifts by half a step, the same on both sides of the center.
-hex_centers = [for (j = [-12 : 12], i = [-25 : 25])
-                   let (c = [lid_size[0] / 2 + j * hex_p * sqrt(3) / 2,
-                             lid_size[1] / 2 + (i + (abs(j) % 2) / 2) * hex_p])
-                   if (hole_ok(c)) c];
+// honeycomb holes: rows run along the lid (y), and the logo panel stays
+// solid
+hex_centers = honeycomb(lid_size, hex_r, hex_web, lid_frame,
+                        [[panel_0[0], panel_0[1], panel_0[0] + panel[0], panel_0[1] + panel[1]]]);
 echo(str("Lid honeycomb: ", len(hex_centers), " holes"));
 
-module lid_outline(i = 0) {
-    translate([i, i]) rounded_rect(lid_size - [2 * i, 2 * i], lid_cr - i);
-}
+module lid_outline(i = 0) { rrect_in(lid_size, lid_cr, i); }
 
 module logo_shape() {
     translate(lid_size / 2) rotate(90)
-        resize([logo_w, 0], auto = true) import(logo_svg, center = true);
+        fit(logo_w) import(logo_svg, center = true);
 }
 
 module lid() {
@@ -248,13 +208,12 @@ module lid() {
             linear_extrude(lid_t - top_bevel) lid_outline();
             linear_extrude(lid_t) lid_outline(top_bevel);
         }
-        for (c = hex_centers)
-            translate([c[0], c[1], -1]) cylinder(r = hex_R, h = lid_t + 2, $fn = 6);
-        translate([0, 0, lid_t - logo_depth]) linear_extrude(1) logo_shape();
+        hex_holes(hex_centers, hex_r, lid_t);
+        translate([0, 0, lid_t]) engrave(logo_depth) logo_shape();
         // grooves for the snap ridges
         for (c = snap_centers)
             translate([c[0] - lid_in, c[1] - lid_in, lid_t / 2])
-                snap_ridge(snap_r + snap_clear);
+                snap_ridge(snap_len, snap_r + snap_clear);
     }
 }
 
@@ -263,17 +222,18 @@ echo(str("Snaps: ", len(snap_centers), " ridges, lid passes them by flexing ",
          snap_x + snap_r + snap_clear - lid_in, " mm"));
 
 module lid_logo() {
-    translate([0, 0, lid_t - logo_depth]) linear_extrude(logo_depth) logo_shape();
+    translate([0, 0, lid_t]) inlay(logo_depth) logo_shape();
 }
 
 // print position: turned over, top face on the plate
-module print_pos() { translate([0, lid_size[1], lid_t]) rotate([180, 0, 0]) children(); }
+module print_pos() { flip_for_print(lid_t, lid_size[1]) children(); }
 
 // ---------- output ----------
 // uniquely named parts, for assembly.scad
 module deck_tray_part()  { tray(); }
 module deck_labels_part() { labels(); }
 module deck_lid_part()  { lid(); }        // in use position
+function deck_dims() = [tray_l, tray_w, tray_h];   // for assembly.scad
 
 if (part == "tray") tray();
 else if (part == "labels") labels();

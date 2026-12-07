@@ -1,7 +1,9 @@
-// Nusfjord Big Box insert: the shared nesting profile.
-// Every piece that stacks on another piece (player kits, spare bits tray,
-// guest trays, supply trays) uses these modules, so all of them fit the
-// same way.
+// lib/nest.scad: a nesting profile for pieces that stack on each other.
+// Use with:  use <lib/nest.scad>   (or include <lib/all.scad>)
+//
+// Give every stacking piece nest_body() as its outer body, and cut
+// nest_recess() into its top. Then any of them stacks on any other of the
+// same footprint, and each piece sinks nest_sink() into the one below.
 //
 // Profile, seen in a cut through one side wall:
 //
@@ -18,34 +20,31 @@
 // the pocket floor. The bevel at the bottom of the foot takes up the flare
 // of the first printed layers (elephant's foot), so the foot cannot catch.
 
-nest_clear = 0.25;   // gap between the straight foot and the pocket wall
+nest_clear  = 0.25;  // gap between the straight foot and the pocket wall
 nest_foot_h = 1.6;   // height of the foot, up to the start of the seat
-nest_bevel = 0.4;    // 45 deg bevel on the bottom edge of the foot
-nest_band  = 0.7;    // width (and height) of the 45 deg seat on the rim
+nest_bevel  = 0.4;   // 45 deg bevel on the bottom edge of the foot
+nest_band   = 0.7;   // width (and height) of the 45 deg seat on the rim
+nest_fn     = 96;    // facets of the outline corners, the same in every piece,
+                     // so the two 45 deg faces meet cleanly at the corners
 
-// how far a piece sinks into the piece below. It is the same for every rim
+use <shapes.scad>
+
+// How far a piece sinks into the piece below. It is the same for every rim
 // width, because the seat band stays the same width.
-nest_sink = nest_foot_h + nest_clear + nest_band;
+function nest_sink() = nest_foot_h + nest_clear + nest_band;
 
-// A hull of four circles, not offset(): offset() picks its facet count
-// from the radius, so the facets of two outlines would not line up, and
-// the two 45 deg faces would not meet cleanly at the corners.
-module nest_rect(size, r) {
-    hull()
-        for (x = [r, size[0] - r], y = [r, size[1] - r])
-            translate([x, y]) circle(r = r, $fn = 96);
-}
+// gap between the straight foot and the pocket wall
+function nest_gap() = nest_clear;
 
-// the outline of the piece, moved in by i on every side. The corners stay
-// on the same centers, so each 45 deg face is a true cone at the corners.
+// the outline of the piece, moved in by i on every side
 module nest_outline(size, corner_r, i) {
-    translate([i, i])
-        nest_rect([size[0] - 2 * i, size[1] - 2 * i], corner_r - i);
+    rrect_in(size, corner_r, i, $fn = nest_fn);
 }
 
-// outer body: foot, seat and full outline up to height h.
-// rim is the width of the rim on the piece below, from the outer face to
-// its pocket wall.
+// Outer body: foot, seat and full outline up to height h. Lower left
+// corner at the origin.
+//   rim  width of the rim on the piece below, from its outer face to its
+//        pocket wall (the wall thickness, for a simple tray)
 module nest_body(size, h, corner_r, rim) {
     fi = rim + nest_clear;
     assert(corner_r - fi - nest_bevel > 0.2, "corner_r is too small for the foot");
@@ -64,12 +63,13 @@ module nest_body(size, h, corner_r, rim) {
     }
 }
 
-// cutter for the top of a piece of height h: a pocket of the given depth
+// Cutter for the top of a piece of height h: a pocket of the given depth
 // with its wall at rim, and the 45 deg flare that the seat above rests on.
+// depth must be more than nest_sink(), so the foot above hangs free.
 module nest_recess(size, h, corner_r, rim, depth) {
     lip = rim - nest_band;   // flat part of the rim, at the outer face
     assert(lip >= 0.4, "rim is too thin for the seat band");
-    assert(depth > nest_sink, "pocket is too shallow for the foot");
+    assert(depth > nest_sink(), "pocket is too shallow for the foot");
     translate([0, 0, h - depth])
         linear_extrude(depth + 1) nest_outline(size, corner_r, rim);
     hull() {

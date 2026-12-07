@@ -17,7 +17,7 @@
 //   ("stack" shows two trays nested, to check fit)
 
 use <icons/emboss.scad>
-include <nest.scad>
+include <lib/all.scad>
 
 part = "tray";
 
@@ -32,10 +32,10 @@ floor_t   = 1.2;
 divider_t = 1.6;
 corner_r  = 3;       // outer vertical corners
 
-/* [Nesting, see nest.scad] */
+/* [Nesting, see lib/nest.scad] */
 // A straight foot drops inside the tray below, and a 45 deg seat on the
 // upper tray rests on a matching seat cut into the lower rim.
-nest      = nest_sink;               // how far a tray sinks in
+nest      = nest_sink();               // how far a tray sinks in
 tray_h    = (stack_h + nest) / 2;
 
 /* [Compartments] */
@@ -61,41 +61,19 @@ function comp_y0(k) = k == 0 ? wall : comp_y0(k - 1) + comp_y[k - 1] + divider_t
 echo(str("Tray: ", tray_x, " x ", tray_y, " x ", tray_h, " mm, stack ",
          2 * tray_h - nest, " mm"));
 
-// ---------- helpers ----------
-module rounded_rect(size, r) {
-    translate([r, r]) offset(r = r) square([size[0] - 2 * r, size[1] - 2 * r]);
-}
 
-// compartment cavity: rounded floor edges and corners, open at the top
-module scoop_cavity(size, r) {
-    hull() {
-        for (x = [r, size[0] - r], y = [r, size[1] - r]) {
-            translate([x, y, r]) sphere(r = r);
-            translate([x, y, size[2] - 0.01]) cylinder(r = r, h = 0.01 + 1);
-        }
-    }
-}
 
-// outer body with the nesting foot
-module body() { nest_body([tray_x, tray_y], tray_h, corner_r, wall); }
-
+// The tray: four scooped compartments along y, nesting foot and pocket.
+// The nesting pocket also lowers the dividers below the rim, so the foot of
+// the tray above clears them. The fish lies along the tray, because the
+// tray is narrow.
 module tray() {
-    union() {
-        tray_body();
-        icons();
-    }
-}
-
-module tray_body() {
-    difference() {
-        body();
-        // compartments
-        for (k = [0 : n_comp - 1])
-            translate([wall, comp_y0(k), floor_t])
-                scoop_cavity([inner_x, comp_y[k], tray_h], scoop_r);
-        // nesting pocket and seat. It also lowers the dividers below the
-        // rim, so the foot of the tray above clears them.
-        nest_recess([tray_x, tray_y], tray_h, corner_r, wall, divider_drop);
+    scoop_tray([tray_x, tray_y, tray_h], wall, floor_t, corner_r, scoop_r,
+               rows = shares, divider = divider_t, nest = true, nest_depth = divider_drop) {
+        rotate(90) emboss("fish", fish_w, "w", icon_h);
+        emboss("wood", wood_h, "h", icon_h);
+        emboss("coin_5", coin_d[0], "w", icon_h);
+        emboss("coin_1", coin_d[1], "w", icon_h);
     }
 }
 
@@ -110,19 +88,6 @@ wood_h    = 24;      // wood icon height
 coin_d    = [16, 16];  // the 5 and 1 coin icons. The 5 icon is smaller than
                        // the real coin, so it fits the flat floor of its well
 
-// raised icons, standing on the compartment floors. The tray is narrow, so
-// the fish lies along the tray.
-module icons() {
-    cx = tray_x / 2;
-    function cy(k) = comp_y0(k) + comp_y[k] / 2;
-    translate([0, 0, floor_t - 0.01]) {
-        translate([cx, cy(0)]) rotate(90) emboss("fish", fish_w, "w", icon_h);
-        translate([cx, cy(1)]) emboss("wood", wood_h, "h", icon_h);
-        translate([cx, cy(2)]) emboss("coin_5", coin_d[0], "w", icon_h);
-        translate([cx, cy(3)]) emboss("coin_1", coin_d[1], "w", icon_h);
-    }
-}
-
 // the flat part of each floor, inside the rounded scoop edges
 for (k = [0 : n_comp - 1])
     echo(str(names[k], " floor, flat part: ", inner_x - 2 * scoop_r, " x ",
@@ -131,6 +96,7 @@ for (k = [0 : n_comp - 1])
 // ---------- output ----------
 // uniquely named part, for assembly.scad
 module supply_tray_part() { tray(); }
+function supply_dims() = [tray_x, tray_y, tray_h];   // for assembly.scad
 supply_tray_h    = tray_h;
 supply_tray_nest = nest;
 

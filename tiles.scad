@@ -20,6 +20,7 @@
 //   part = "forest" | "turn_bits" | "ship" | "all"
 
 use <icons/emboss.scad>
+include <lib/all.scad>
 
 part = "all";
 
@@ -104,46 +105,17 @@ echo(str("Cutter dip ", cutter_x + slot_l[1] / 2 - ship_dip_w[0] / 2, " to ",
          sloop_x + slot_l[2] / 2 + ship_dip_w[1] / 2, " mm"));
 
 // ---------- helpers ----------
-module rounded_rect(s, r) {
-    translate([r, r]) offset(r = r) square([s[0] - 2 * r, s[1] - 2 * r]);
-}
-
 // box with rounded vertical corners and a small chamfer at the bed
-module block(s) {
-    hull() {
-        translate([bottom_chamfer, bottom_chamfer, 0])
-            linear_extrude(0.01)
-                rounded_rect([s[0] - 2 * bottom_chamfer, s[1] - 2 * bottom_chamfer],
-                             corner_r - bottom_chamfer);
-        translate([0, 0, bottom_chamfer])
-            linear_extrude(s[2] - bottom_chamfer)
-                rounded_rect([s[0], s[1]], corner_r);
-    }
-}
+module block(s) { rbox(s, corner_r, bottom_chamfer); }
 
-// U-shaped dip profile with rounded fillets where it meets the top edge.
-// center: middle of the dip; w: width; depth: from the top; top: top height
-module u_profile(center, w, depth, top) {
-    offset(r = -fillet_r) offset(delta = fillet_r)
-        union() {
-            hull() {
-                translate([center, top - depth + w / 2]) circle(d = w);
-                translate([center - w / 2, top + 5]) square([w, 1]);
-            }
-            translate([-10, top]) square([1000, 20]);
-        }
-}
-
-// dip in the XZ plane, cut across the whole Y extent
+// finger dip in the XZ plane, cut across the whole Y extent
 module u_dip(center_x, w, depth, top, len) {
-    translate([0, len + 1, 0]) rotate([90, 0, 0])
-        linear_extrude(len + 2) u_profile(center_x, w, depth, top);
+    finger_dip(center_x, w, depth, top, -1, len + 1, fillet_r);
 }
 
-// dip in the YZ plane, cut along X from x0 to x1
+// finger dip in the YZ plane, cut along X from x0 to x1
 module u_dip_y(center_y, w, depth, top, x0, x1) {
-    translate([x0, 0, 0]) rotate([90, 0, 90])
-        linear_extrude(x1 - x0) u_profile(center_y, w, depth, top);
+    finger_dip(center_y, w, depth, top, x0, x1, fillet_r, along = "x");
 }
 
 // ---------- trays ----------
@@ -154,8 +126,7 @@ module forest_tray() {
         // wall thick at the corners. Square inside corners left only
         // 0.45 mm there.
         translate([wall, wall, forest_floor])
-            linear_extrude(forest[2])
-                rounded_rect([forest[0] - 2 * wall, forest[1] - 2 * wall], corner_r - wall);
+            pocket([forest[0] - 2 * wall, forest[1] - 2 * wall, forest[2]], corner_r - wall);
         // dip through both long walls, at the middle of the tray
         rotate(-90) translate([-forest[1], 0, 0])
             u_dip(forest[1] / 2, forest_dip[0], forest_dip[1], forest[2], forest[0]);
@@ -260,11 +231,11 @@ module turn_bits_tray() {
         // the slot stays whole
         u_dip_y(s[1] / 2, solo_dip[0], solo_dip[1], s[2], solo_x, s[0] + 1);
         // pocket
-        pocket([pocket_x[0], wall], [pocket_x[1] - pocket_x[0], s[1] - 2 * wall], pocket_depth);
+        bits_pocket([pocket_x[0], wall], [pocket_x[1] - pocket_x[0], s[1] - 2 * wall], pocket_depth);
         // well labels: "5P" and so on, read with the well above the label
         for (k = [0 : len(turn_wells) - 1])
-            translate([label_x, well_y(k) - tb_wall / 2, s[2] - label_depth])
-                linear_extrude(label_depth + 1)
+            translate([label_x, well_y(k) - tb_wall / 2, s[2]])
+                engrave(label_depth)
                     text(str(turn_wells[k][0], "P"), size = label_size, font = label_font,
                          halign = "center", valign = "center");
     }
@@ -276,14 +247,10 @@ module turn_bits_tray() {
 }
 
 // scooped pocket, depth below the rim
-module pocket(pos, size, depth) {
+module bits_pocket(pos, size, depth) {
     r = min(pocket_r, size[0] / 2 - 0.1, size[1] / 2 - 0.1);
     translate([pos[0], pos[1], turn_bits[2] - depth])
-        hull()
-            for (x = [r, size[0] - r], y = [r, size[1] - r]) {
-                translate([x, y, r]) sphere(r = r, $fn = 40);
-                translate([x, y, depth]) cylinder(r = r, h = 1, $fn = 40);
-            }
+        scoop([size[0], size[1], depth], r, fn = 40);
 }
 
 // slot positions along X
@@ -291,16 +258,9 @@ cutter_x  = wall;
 sloop_x   = cutter_x + slot_l[1] + wall;
 // schooners centered in their row, so both finger dips cross the stack
 schoon_x  = (ship[0] - slot_l[0]) / 2;
-// a slot from floor_t up, with the slot corner nearest c rounded on center c
-module ship_slot(p, size, c) {
-    r = corner_r - wall;
-    corners = [for (x = [p[0], p[0] + size[0]], y = [p[1], p[1] + size[1]]) [x, y]];
-    near = [for (q = corners) norm(q - c)];
-    translate([0, 0, floor_t]) linear_extrude(ship[2])
-        hull()
-            for (k = [0 : 3])
-                if (near[k] == min(near)) translate(c) circle(r = r);
-                else translate(corners[k] - [0.005, 0.005]) square(0.01);
+// a slot from floor_t up. r: its corner radii, as in rrect()
+module ship_slot(p, size, r) {
+    translate([p[0], p[1], floor_t]) pocket([size[0], size[1], ship[2]], r);
 }
 
 module ship_tray() {
@@ -313,8 +273,8 @@ module ship_tray() {
         // at an outer corner of the tray is rounded on the same center as
         // the outside, so the wall stays about 1.2 mm thick there. Square
         // corners left only 0.44 mm.
-        ship_slot([cutter_x, y2], [slot_l[1], row_w[1]], [corner_r, ship[1] - corner_r]);
-        ship_slot([sloop_x, y2], [slot_l[2], row_w[1]], [ship[0] - corner_r, ship[1] - corner_r]);
+        ship_slot([cutter_x, y2], [slot_l[1], row_w[1]], [0, 0, corner_r - wall, 0]);
+        ship_slot([sloop_x, y2], [slot_l[2], row_w[1]], [0, 0, 0, corner_r - wall]);
         // finger dips across both rows, centered on the cutters and sloops
         u_dip(cutter_x + slot_l[1] / 2, ship_dip_w[0], 21, ship[2], ship[1]);
         u_dip(sloop_x + slot_l[2] / 2,  ship_dip_w[1], 21, ship[2], ship[1]);
@@ -322,6 +282,11 @@ module ship_tray() {
 }
 
 // ---------- output ----------
+// sizes, for assembly.scad
+function forest_dims()    = forest;
+function turn_bits_dims() = turn_bits;
+function ship_dims()      = ship;
+
 echo(str("Turn order: walls between wells ", tb_wall, " mm, wells ", wells_x,
          ", pocket ", pocket_x[1] - pocket_x[0], " x ", turn_bits[1] - 2 * wall,
          " mm, solo slot at x = ", solo_x));

@@ -14,7 +14,7 @@
 // and raft tiles and other loose bits. The guests have their own trays
 // (guest_tray.scad).
 //
-// Nesting (nest.scad): every piece has a square foot under it that drops
+// Nesting (lib/nest.scad): every piece has a square foot under it that drops
 // into a shallow square pocket in the top of the piece below. The upper
 // piece rests on a 45 deg seat cut into the lower rim, and its foot hangs
 // just above the lower kit's disc, holding the disc in place.
@@ -23,7 +23,7 @@
 //   ("stack" shows a kit under the spare bits tray)
 
 
-include <nest.scad>
+include <lib/all.scad>
 
 part = "kit";
 
@@ -36,8 +36,8 @@ floor_t   = 1.2;
 corner_r  = 3;       // outer vertical corners
 rim       = 1.2;     // side wall around the nesting pocket
 
-/* [Nesting, see nest.scad] */
-nest      = nest_sink;             // how far a piece sinks into the one below
+/* [Nesting, see lib/nest.scad] */
+nest      = nest_sink();             // how far a piece sinks into the one below
 pocket_depth = nest + 0.05;        // the foot hangs just above the pocket floor
 height    = (stack_h + nest) / 2;
 top_z     = height - pocket_depth; // nesting pocket floor
@@ -68,16 +68,12 @@ wedge_w       = 9;                 // half width, across the diagonal (was 6)
 wedge_below   = 3;                 // depth below the disc ledge, at the disc edge
 wedge_fillet  = 1.5;               // rounded edge where the wedge meets the top
 
-/* [Guest tray] */
+/* [Spare bits tray] */
 bowl_wall = 1.6;
 scoop_r    = 10;
 
 $fn = 96;
 
-// ---------- helpers ----------
-module rounded_rect(s, r) {
-    translate([r, r]) offset(r = r) square([s[0] - 2 * r, s[1] - 2 * r]);
-}
 
 // square body with rounded corners and the nesting foot underneath
 module body() { nest_body([size, size], height, corner_r, rim); }
@@ -109,55 +105,24 @@ module kit() {
         // finger wedges at the disc edge
         for (a = wedge_angles)
             translate([c + lid_d / 2 * cos(a), c + lid_d / 2 * sin(a), top_z])
-                rotate(a) wedge();
+                rotate(a) edge_dip(wedge_len, wedge_w, wedge_d, wedge_fillet);
     }
 }
 
-// finger wedge cutter: half an ellipsoid below z = 0, built from thin
-// elliptical slices, with a rounded edge of radius wedge_fillet at the top
+// finger wedge depth, down from the nesting pocket floor
 wedge_d = lid_depth + wedge_below;
-function wedge_g(d) = d >= wedge_fillet ? 0
-    : wedge_fillet - sqrt(pow(wedge_fillet, 2) - pow(wedge_fillet - d, 2));
-function wedge_s(d) = sqrt(max(0, 1 - pow(d / wedge_d, 2)));
-wedge_steps = [for (i = [0 : 12]) wedge_fillet * (1 - cos(90 * i / 12))]   // fine near the top
-            ;
-wedge_depths = concat(wedge_steps,
-                      [for (i = [1 : 16]) wedge_fillet + (wedge_d - wedge_fillet) * sin(90 * i / 16)]);
-module wedge_slice(d) {
-    translate([0, 0, -d - 0.01])
-        linear_extrude(0.02)
-            scale([wedge_len * wedge_s(d) + wedge_g(d) + 0.01,
-                   wedge_w * wedge_s(d) + wedge_g(d) + 0.01])
-                circle(r = 1, $fn = 96);
-}
-module wedge() {
-    for (i = [0 : len(wedge_depths) - 2])
-        hull() { wedge_slice(wedge_depths[i]); wedge_slice(wedge_depths[i + 1]); }
-    // reach above the top, so the cut is clean
-    hull() { wedge_slice(0); translate([0, 0, 1]) wedge_slice(0); }
-}
 
+// a plain scooped bowl. Its nesting pocket lets any piece nest on top.
 module bits() {
-    w = size - 2 * bowl_wall;
-    difference() {
-        body();
-        nest_pocket();   // so any piece can also nest on top of this tray
-        translate([bowl_wall, bowl_wall, floor_t])
-            hull() {
-                for (x = [scoop_r, w - scoop_r], y = [scoop_r, w - scoop_r]) {
-                    translate([x, y, scoop_r]) sphere(r = scoop_r, $fn = 48);
-                    translate([x, y, height]) cylinder(r = scoop_r, h = 1, $fn = 48);
-                }
-            }
-    }
+    scoop_tray([size, size, height], bowl_wall, floor_t, corner_r, scoop_r,
+               nest = true, rim = rim, nest_depth = pocket_depth, fn = 48);
 }
 
 // ---------- checks ----------
 c = size / 2;
-corner_dist = c * sqrt(2) - corner_r * (sqrt(2) - 1);   // center to the rounded corner
 echo(str("Piece: ", size, " x ", size, " x ", height, " mm, nested stack ", 2 * height - nest, " mm"));
 echo(str("Disc top to the foot above: ", (height - nest) - (ledge_z + disc_t), " mm"));
-echo(str("Pocket walls: ", rim, " mm, foot clearance ", nest_clear, " mm, sink ", nest, " mm"));
+echo(str("Pocket walls: ", rim, " mm, foot clearance ", nest_gap(), " mm, sink ", nest, " mm"));
 echo(str("Rim beside the lid recess: ", (size - lid_d) / 2, " mm"));
 echo(str("Pockets side by side: ", pair_w, " mm wide"));
 echo(str("Worker pocket farthest from center: ", abs(worker_x) + worker_d / 2,
@@ -180,6 +145,7 @@ echo(str("Spare bits bowl floor, flat part: ", size - 2 * bowl_wall - 2 * scoop_
 // ---------- output ----------
 // uniquely named parts, for assembly.scad
 module kit_part()   { kit(); }
+function kit_dims() = [size, size, height];   // for assembly.scad
 module bits_part()  { bits(); }
 
 if (part == "bits") bits();

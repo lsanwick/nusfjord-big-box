@@ -9,17 +9,14 @@
 // The top edge steps in by `step`, so pieces slide over the icon when you
 // scoop instead of catching on a square edge.
 
+use <../lib/relief.scad>
+
 icon_dir = "";   // icons are next to this file
 
 module icon_2d(name, size, axis = "w") {
-    resize(axis == "w" ? [size, 0] : [0, size], auto = true)
-        import(str(icon_dir, name, ".svg"), center = true);
+    fit(size, axis) import(str(icon_dir, name, ".svg"), center = true);
 }
 
 module emboss(name, size, axis = "w", h = 0.6, step = 0.3) {
-    linear_extrude(h / 2) icon_2d(name, size, axis);
-    translate([0, 0, h / 2 - 0.01])
-        // offset(r) rounds the inset, so thin parts of an icon cannot pinch
-        // to a single point (that leaves non-manifold edges)
-        linear_extrude(h / 2 + 0.01) offset(r = -step) icon_2d(name, size, axis);
+    raised(h, step) icon_2d(name, size, axis);
 }

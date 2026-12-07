@@ -16,6 +16,7 @@ use <player_kit.scad>
 use <guest_tray.scad>
 use <tiles.scad>
 use <layout.scad>
+use <lib/nest.scad>
 
 view    = "exploded";
 explode = 40;
@@ -23,16 +24,18 @@ explode = 40;
 // ---------- box and placement ----------
 box     = [307, 217, 69];
 gap     = 0.5;
-deck_l  = 78;
+deck_l  = deck_dims()[0];
 
-// part sizes, from the part models
-kit_size  = 71.4;
-nest      = 2.55;                  // how far a nested piece sinks in (nest.scad)
-kit_h     = 23.225;                // kits and guest tray
-forest    = [33.96, 142.4, 43.8];  // one of two, as modeled: stack along x
-turn_bits = [71.4, 75.1, 43.9];
-ship      = [93.7, 34.03, 42.2];   // as modeled: rows along x
-supply    = [48, 216, 27.425];     // lip column trays
+// part sizes, read from the part models, so they cannot go stale
+kit_size  = kit_dims()[0];
+nest      = nest_sink();           // how far a nested piece sinks in (lib/nest.scad)
+kit_h     = kit_dims()[2];         // kits and guest tray
+guest     = guest_dims();
+forest    = forest_dims();         // one of two, as modeled: stack along x
+turn_bits = turn_bits_dims();
+ship      = ship_dims();           // as modeled: rows along x
+supply    = supply_dims();         // lip column trays
+assert(guest[2] == kit_h, "the guest trays and the kits must be the same height");
 med       = [179, 210];            // medium board stack outline (A building)
 
 // along the box: deck tray, lip column (supply trays), then the medium
@@ -51,8 +54,8 @@ echo(str("Under the stack, along the box: forest ", forest[1], ", kit grid ",
 y_forest2 = y_grid + kit_size + gap + turn_bits[1] + gap;
 echo(str("Under the stack, across the box: ", y_forest2 + forest[0],
          " of ", box[1], " mm"));
-echo(str("Ship strip across the box: ship ", ship[0], ", guest trays 121.3 in ",
-         box[1] - gap - ship[0] - gap - gap, " mm; along the box 35 in ",
+echo(str("Ship strip across the box: ship ", ship[0], ", guest trays ", guest[1], " in ",
+         box[1] - gap - ship[0] - gap - gap, " mm; along the box ", guest[0], " in ",
          box[0] - gap - x_strip - gap, " mm"));
 echo(str("Nested stacks: kits ", 2 * kit_h - nest, ", supply ", 2 * supply[2] - nest, " mm"));
 

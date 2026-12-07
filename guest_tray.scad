@@ -6,13 +6,13 @@
 // One long compartment with rounded floor edges, so the meeples scoop out
 // from any side. A raised guest icon sits in the middle of the floor. A
 // foot on the bottom drops into a shallow pocket at the top of the tray
-// below, as on the player kits (nest.scad).
+// below, as on the player kits (lib/nest.scad).
 //
 //   part = "tray" | "stack"
 //   ("stack" shows the two trays nested, to check fit)
 
 use <icons/emboss.scad>
-include <nest.scad>
+include <lib/all.scad>
 
 part = "tray";
 
@@ -26,8 +26,8 @@ wall      = 1.6;
 floor_t   = 1.2;
 corner_r  = 3;
 
-/* [Nesting, see nest.scad] */
-nest      = nest_sink;
+/* [Nesting, see lib/nest.scad] */
+nest      = nest_sink();
 pocket_depth = nest + 0.3;     // the foot hangs 0.3 mm above the pocket floor
 tray_h    = (stack_h + nest) / 2;
 
@@ -44,35 +44,17 @@ echo(str("Guest tray: ", tray_x, " x ", tray_y, " x ", tray_h, " mm, nested ",
 echo(str("Bowl: ", inner[0], " x ", inner[1], " mm, flat floor ",
          inner[0] - 2 * scoop_r, " x ", inner[1] - 2 * scoop_r, " mm"));
 
-module rounded_rect(size, r) {
-    translate([r, r]) offset(r = r) square([size[0] - 2 * r, size[1] - 2 * r]);
-}
-
-module body() { nest_body([tray_x, tray_y], tray_h, corner_r, wall); }
-
-// pocket at the top for the foot of the tray above. The bowl has large
-// corner curves, so without it the small foot corners land on the bowl wall.
-module nest_pocket() {
-    nest_recess([tray_x, tray_y], tray_h, corner_r, wall, pocket_depth);
-}
-
+// one scooped bowl with the guest icon in the middle of the floor, and
+// the nesting foot and pocket
 module tray() {
-    difference() {
-        body();
-        nest_pocket();
-        translate([wall, wall, floor_t])
-            hull()
-                for (x = [scoop_r, inner[0] - scoop_r], y = [scoop_r, inner[1] - scoop_r]) {
-                    translate([x, y, scoop_r]) sphere(r = scoop_r);
-                    translate([x, y, tray_h]) cylinder(r = scoop_r, h = 1);
-                }
-    }
-    translate([tray_x / 2, tray_y / 2, floor_t - 0.01])
+    scoop_tray([tray_x, tray_y, tray_h], wall, floor_t, corner_r, scoop_r,
+               nest = true, nest_depth = pocket_depth)
         emboss("guest", icon_h, "h", icon_relief);
 }
 
 // uniquely named part, for assembly.scad
 module guest_tray_part() { tray(); }
+function guest_dims() = [tray_x, tray_y, tray_h];   // for assembly.scad
 
 if (part == "stack") {
     color("darkkhaki") tray();
