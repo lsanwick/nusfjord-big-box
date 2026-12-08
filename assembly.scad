@@ -16,7 +16,7 @@ use <player_kit.scad>
 use <guest_tray.scad>
 use <tiles.scad>
 use <layout.scad>
-use <lib/nest.scad>
+use <scad-insert-lib/nest.scad>
 
 view    = "exploded";
 explode = 40;
@@ -28,7 +28,7 @@ deck_l  = deck_dims()[0];
 
 // part sizes, read from the part models, so they cannot go stale
 kit_size  = kit_dims()[0];
-nest      = nest_sink();           // how far a nested piece sinks in (lib/nest.scad)
+nest      = nest_sink();           // how far a nested piece sinks in (scad-insert-lib/nest.scad)
 kit_h     = kit_dims()[2];         // kits and guest tray
 guest     = guest_dims();
 forest    = forest_dims();         // one of two, as modeled: stack along x

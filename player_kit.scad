@@ -14,7 +14,7 @@
 // and raft tiles and other loose bits. The guests have their own trays
 // (guest_tray.scad).
 //
-// Nesting (lib/nest.scad): every piece has a square foot under it that drops
+// Nesting (scad-insert-lib/nest.scad): every piece has a square foot under it that drops
 // into a shallow square pocket in the top of the piece below. The upper
 // piece rests on a 45 deg seat cut into the lower rim, and its foot hangs
 // just above the lower kit's disc, holding the disc in place.
@@ -23,7 +23,7 @@
 //   ("stack" shows a kit under the spare bits tray)
 
 
-include <lib/all.scad>
+include <scad-insert-lib/all.scad>
 
 part = "kit";
 
@@ -36,7 +36,7 @@ floor_t   = 1.2;
 corner_r  = 3;       // outer vertical corners
 rim       = 1.2;     // side wall around the nesting pocket
 
-/* [Nesting, see lib/nest.scad] */
+/* [Nesting, see scad-insert-lib/nest.scad] */
 nest      = nest_sink();             // how far a piece sinks into the one below
 pocket_depth = nest + 0.05;        // the foot hangs just above the pocket floor
 height    = (stack_h + nest) / 2;

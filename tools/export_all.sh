@@ -16,6 +16,9 @@
 # The old lidded deck box (deck_box.scad) is not exported here. Its files
 # are in stl/legacy_lidded/.
 #
+# The models need the scad-insert-lib library in the OpenSCAD library
+# folder. To install it, see https://github.com/lsanwick/scad-insert-lib
+#
 # Run from anywhere:  bash tools/export_all.sh
 set -euo pipefail
 

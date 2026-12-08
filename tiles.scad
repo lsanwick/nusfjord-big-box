@@ -20,7 +20,7 @@
 //   part = "forest" | "turn_bits" | "ship" | "all"
 
 use <icons/emboss.scad>
-include <lib/all.scad>
+include <scad-insert-lib/all.scad>
 
 part = "all";
 

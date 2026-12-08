@@ -27,7 +27,7 @@
 //   logo is the first layers. Load them together as one object with two
 //   parts, like the tray and labels.
 
-include <lib/all.scad>
+include <scad-insert-lib/all.scad>
 
 part    = "assembly";
 

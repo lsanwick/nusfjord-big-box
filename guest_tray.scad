@@ -6,13 +6,13 @@
 // One long compartment with rounded floor edges, so the meeples scoop out
 // from any side. A raised guest icon sits in the middle of the floor. A
 // foot on the bottom drops into a shallow pocket at the top of the tray
-// below, as on the player kits (lib/nest.scad).
+// below, as on the player kits (scad-insert-lib/nest.scad).
 //
 //   part = "tray" | "stack"
 //   ("stack" shows the two trays nested, to check fit)
 
 use <icons/emboss.scad>
-include <lib/all.scad>
+include <scad-insert-lib/all.scad>
 
 part = "tray";
 
@@ -26,7 +26,7 @@ wall      = 1.6;
 floor_t   = 1.2;
 corner_r  = 3;
 
-/* [Nesting, see lib/nest.scad] */
+/* [Nesting, see scad-insert-lib/nest.scad] */
 nest      = nest_sink();
 pocket_depth = nest + 0.3;     // the foot hangs 0.3 mm above the pocket floor
 tray_h    = (stack_h + nest) / 2;

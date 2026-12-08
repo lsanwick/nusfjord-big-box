@@ -9,7 +9,7 @@
 // The top edge steps in by `step`, so pieces slide over the icon when you
 // scoop instead of catching on a square edge.
 
-use <../lib/relief.scad>
+use <scad-insert-lib/relief.scad>
 
 icon_dir = "";   // icons are next to this file
 

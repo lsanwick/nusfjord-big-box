@@ -17,7 +17,7 @@
 //   ("stack" shows two trays nested, to check fit)
 
 use <icons/emboss.scad>
-include <lib/all.scad>
+include <scad-insert-lib/all.scad>
 
 part = "tray";
 
@@ -32,7 +32,7 @@ floor_t   = 1.2;
 divider_t = 1.6;
 corner_r  = 3;       // outer vertical corners
 
-/* [Nesting, see lib/nest.scad] */
+/* [Nesting, see scad-insert-lib/nest.scad] */
 // A straight foot drops inside the tray below, and a 45 deg seat on the
 // upper tray rests on a matching seat cut into the lower rim.
 nest      = nest_sink();               // how far a tray sinks in
